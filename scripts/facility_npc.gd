@@ -17,8 +17,12 @@ var alert_cooldown := 0.0
 var player_in_range := false
 var forced_destination := false
 var escort_target: Node3D
+@export var max_health := 100
+var current_health := 100
+var defeated := false
 
 func _ready() -> void:
+	current_health = max_health
 	_build_appearance()
 	_choose_target()
 
@@ -48,6 +52,20 @@ func _build_appearance() -> void:
 	speech_label.modulate = Color(1.0, 0.95, 0.72)
 	speech_label.visible = false
 	add_child(speech_label)
+
+func receive_hit(_attacker: Node3D, damage: int) -> void:
+	if defeated:
+		return
+	current_health = maxi(0, current_health - maxi(0, damage))
+	if current_health == 0:
+		defeated = true
+		show_dialogue("Персонаж выбыл из раунда.", 2.0)
+		set_physics_process(false)
+		velocity = Vector3.ZERO
+		await get_tree().create_timer(1.0).timeout
+		queue_free()
+	else:
+		show_dialogue("Эй! Прекрати! Осталось здоровья: %d" % current_health, 2.5)
 
 func respond_to_alert(target: Vector3) -> void:
 	if role_id != "security" and role_id != "swat":
