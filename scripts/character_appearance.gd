@@ -2,6 +2,7 @@ extends Node3D
 ## Procedural low-poly character model shared by NPCs and the player.
 
 @export var role_id := "d_class"
+@export var cosmetic_style := "standard"
 
 var materials: Dictionary = {}
 var animated_arms: Array[MeshInstance3D] = []
@@ -176,6 +177,9 @@ func _process(delta: float) -> void:
 		head_mesh.rotation.x = sin(breathing_clock * 0.5) * 0.012 * idle_amount
 
 func _uniform_color() -> Color:
+	match cosmetic_style:
+		"blue_uniform": return Color(0.12, 0.30, 0.52)
+		"forest_uniform": return Color(0.16, 0.29, 0.19)
 	match role_id:
 		"scientist": return Color(0.68, 0.73, 0.8)
 		"security": return Color(0.12, 0.22, 0.34)
@@ -185,6 +189,8 @@ func _uniform_color() -> Color:
 		_: return Color(0.68, 0.31, 0.16)
 
 func _trim_color() -> Color:
+	if cosmetic_style == "gold_trim":
+		return Color(0.95, 0.72, 0.24)
 	match role_id:
 		"scientist": return Color(0.2, 0.42, 0.72)
 		"security": return Color(0.85, 0.72, 0.28)
