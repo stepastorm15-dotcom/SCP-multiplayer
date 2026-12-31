@@ -21,14 +21,19 @@ func _ready() -> void:
 	_build_corridor(Vector3(5, 0, 2.5), Vector2(4, 9), "")
 	_build_access_doors()
 	_build_d_class_cells()
+	_build_visual_details()
 
 func _make_materials() -> void:
 	wall_material = StandardMaterial3D.new()
 	wall_material.albedo_color = Color(0.28, 0.31, 0.35)
-	wall_material.roughness = 0.92
+	wall_material.roughness = 0.86
+	wall_material.metallic = 0.04
+	wall_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	floor_material = StandardMaterial3D.new()
 	floor_material.albedo_color = Color(0.16, 0.18, 0.21)
-	floor_material.roughness = 0.95
+	floor_material.roughness = 0.72
+	floor_material.metallic = 0.08
+	floor_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 
 func _build_room(center: Vector3, size: Vector2, sign_text: String, subtitle: String) -> void:
 	_build_floor(Vector3(center.x, -0.12, center.z), Vector3(size.x, FLOOR_THICKNESS, size.y))
@@ -127,3 +132,57 @@ func _build_d_class_cells() -> void:
 		cell_sign.pixel_size = 0.01
 		cell_sign.modulate = Color(0.9, 0.82, 0.62)
 		add_child(cell_sign)
+
+
+## Decorative architectural details: wall rails, ceiling luminaires and floor guidance.
+## Kept as lightweight meshes so the facility remains practical on mobile.
+func _build_visual_details() -> void:
+	var trim_material := StandardMaterial3D.new()
+	trim_material.albedo_color = Color(0.075, 0.09, 0.11)
+	trim_material.metallic = 0.48
+	trim_material.roughness = 0.38
+
+	var light_material := StandardMaterial3D.new()
+	light_material.albedo_color = Color(0.72, 0.84, 1.0)
+	light_material.emission_enabled = true
+	light_material.emission = Color(0.48, 0.68, 1.0)
+	light_material.emission_energy_multiplier = 1.4
+	light_material.roughness = 0.32
+
+	var warning_material := StandardMaterial3D.new()
+	warning_material.albedo_color = Color(0.78, 0.34, 0.08)
+	warning_material.emission_enabled = true
+	warning_material.emission = Color(0.35, 0.08, 0.015)
+	warning_material.emission_energy_multiplier = 0.45
+
+	# Continuous low wall rails make long concrete corridors feel less empty.
+	for z in [-6.9, 6.9]:
+		_add_detail_box(Vector3(-1.0, 0.42, z), Vector3(13.5, 0.10, 0.045), trim_material)
+		_add_detail_box(Vector3(-1.0, 0.62, z), Vector3(13.5, 0.035, 0.035), warning_material)
+
+	# Recessed-looking ceiling light panels along the main route.
+	for x in [-5.0, 0.0, 5.0, 10.0, 15.0]:
+		_add_detail_box(Vector3(x, 3.48, 0.0), Vector3(1.7, 0.055, 0.72), trim_material)
+		_add_detail_box(Vector3(x, 3.445, 0.0), Vector3(1.42, 0.025, 0.48), light_material)
+
+	# D-block ceiling panels and warm safety markers.
+	for z in [-4.5, 0.0, 4.5]:
+		_add_detail_box(Vector3(-13.0, 3.48, z), Vector3(1.5, 0.05, 0.65), trim_material)
+		_add_detail_box(Vector3(-13.0, 3.445, z), Vector3(1.25, 0.02, 0.42), light_material)
+		_add_detail_box(Vector3(-20.78, 1.15, z), Vector3(0.025, 0.16, 0.62), warning_material)
+
+	# Subtle floor lane markers, not bright enough to distract from gameplay.
+	var lane_material := StandardMaterial3D.new()
+	lane_material.albedo_color = Color(0.28, 0.34, 0.39)
+	lane_material.roughness = 0.82
+	_add_detail_box(Vector3(-1.0, -0.012, -1.55), Vector3(13.0, 0.018, 0.035), lane_material)
+	_add_detail_box(Vector3(-1.0, -0.012, 1.55), Vector3(13.0, 0.018, 0.035), lane_material)
+
+func _add_detail_box(pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	var visual := MeshInstance3D.new()
+	visual.position = pos
+	visual.mesh = mesh
+	visual.material_override = material
+	add_child(visual)
