@@ -16,6 +16,8 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Local player profile persistence and class-specific spawn points for D-block, laboratory, security and SWAT.
 - Class-specific starting access, health and inventory items.
 - Picking up a weapon as D-class changes the player into a rebel in the local prototype.
+- Local NPC population spawns D-class, scientists, security and SWAT in their respective room zones.
+- NPCs have simple collision-aware wandering patrols and role-colored placeholder models.
 - Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
 - Shop and settings buttons are visible placeholders.
