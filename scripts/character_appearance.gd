@@ -19,14 +19,20 @@ func build(role: String) -> void:
 	var trim := _mat(_trim_color())
 	var metal := _mat(Color(0.35, 0.39, 0.43), 0.7)
 	var white := _mat(Color(0.82, 0.86, 0.9))
+	var rubber := _mat(Color(0.025, 0.03, 0.04))
+	var glass := _mat(Color(0.12, 0.32, 0.42), 0.45)
 	var torso := _capsule(0.29, 0.72, Vector3(0, -0.02, 0), cloth)
 	var head := _sphere(Vector3(0, 0.57, 0), Vector3(0.23, 0.27, 0.22), skin)
 	_capsule(0.105, 0.2, Vector3(0, 0.34, 0), skin)
 	# Hair / helmet / cap
 	match role_id:
-		"security", "swat", "rebel_head":
+		"security", "swat", "rebel_head", "foundation_head":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.245, 0.15, 0.235), dark)
 			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
+			if role_id == "swat":
+				_box(Vector3(0, 0.62, -0.22), Vector3(0.35, 0.09, 0.035), glass)
+			if role_id == "foundation_head":
+				_box(Vector3(0, 0.76, -0.23), Vector3(0.28, 0.06, 0.04), trim)
 		"scientist":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), white)
 		_:
@@ -39,6 +45,12 @@ func build(role: String) -> void:
 	for side in [-1.0, 1.0]:
 		_capsule(0.085, 0.43, Vector3(side * 0.36, 0.0, 0), cloth)
 		_sphere(Vector3(side * 0.36, -0.27, -0.01), Vector3(0.09, 0.09, 0.09), skin)
+		# Cuffs and small glove panels
+		_box(Vector3(side * 0.36, -0.205, -0.01), Vector3(0.18, 0.055, 0.16), dark if role_id in ["security", "swat", "rebel_head"] else trim)
+		# Side seam on trousers
+		_box(Vector3(side * 0.245, -0.55, -0.105), Vector3(0.025, 0.34, 0.025), trim)
+		# Boot sole
+		_box(Vector3(side * 0.14, -0.895, -0.045), Vector3(0.24, 0.035, 0.35), rubber)
 		# Legs and boots
 		_capsule(0.115, 0.48, Vector3(side * 0.14, -0.53, 0), dark if role_id in ["security", "swat", "rebel_head"] else cloth)
 		_box(Vector3(side * 0.14, -0.82, -0.045), Vector3(0.23, 0.13, 0.34), dark)
@@ -47,20 +59,43 @@ func build(role: String) -> void:
 		_box(Vector3(0, -0.01, -0.151), Vector3(0.42, 0.56, 0.035), white)
 		_box(Vector3(0, 0.13, -0.177), Vector3(0.055, 0.28, 0.025), trim)
 		_box(Vector3(0.19, 0.08, -0.17), Vector3(0.11, 0.13, 0.04), white)
-	elif role_id in ["security", "swat", "rebel_head"]:
+		# Coat lapels, buttons and ID badge
+		_box(Vector3(-0.09, 0.18, -0.19), Vector3(0.12, 0.24, 0.025), white)
+		for button_y in [0.13, 0.02, -0.09]:
+			_sphere(Vector3(0.035, button_y, -0.2), Vector3(0.018, 0.018, 0.012), metal)
+		_box(Vector3(0.2, 0.24, -0.2), Vector3(0.09, 0.12, 0.025), trim)
+	elif role_id in ["security", "swat", "rebel_head", "foundation_head"]:
 		_box(Vector3(0, 0.03, -0.17), Vector3(0.5, 0.43, 0.09), dark)
 		_box(Vector3(0, 0.09, -0.225), Vector3(0.15, 0.1, 0.025), trim)
 		_box(Vector3(0, -0.27, -0.17), Vector3(0.52, 0.09, 0.1), dark)
 		for side in [-1.0, 1.0]:
 			_box(Vector3(side * 0.23, 0.0, -0.12), Vector3(0.12, 0.2, 0.13), dark)
+			_box(Vector3(side * 0.23, -0.02, -0.19), Vector3(0.1, 0.11, 0.035), trim)
+		# Shoulder straps, radio and utility pouches
+		_box(Vector3(-0.13, 0.12, -0.225), Vector3(0.075, 0.42, 0.035), trim)
+		_box(Vector3(0.22, 0.13, -0.23), Vector3(0.1, 0.18, 0.07), dark)
+		_box(Vector3(0.22, 0.17, -0.27), Vector3(0.055, 0.035, 0.015), metal)
+		_box(Vector3(-0.2, -0.25, -0.23), Vector3(0.14, 0.13, 0.07), dark)
+		_box(Vector3(0.2, -0.25, -0.23), Vector3(0.14, 0.13, 0.07), dark)
+		# Knee pads
+		for side in [-1.0, 1.0]:
+			_box(Vector3(side * 0.14, -0.59, -0.12), Vector3(0.19, 0.14, 0.07), dark)
 	else:
 		_box(Vector3(0, -0.28, -0.17), Vector3(0.45, 0.08, 0.07), trim)
 		_box(Vector3(0.19, 0.12, -0.17), Vector3(0.12, 0.16, 0.04), dark)
+		# D-class number patch and simple trouser pockets
+		_box(Vector3(-0.2, 0.13, -0.18), Vector3(0.12, 0.14, 0.035), trim)
+		_box(Vector3(-0.15, -0.22, -0.16), Vector3(0.13, 0.14, 0.035), cloth)
+		_box(Vector3(0.15, -0.22, -0.16), Vector3(0.13, 0.14, 0.035), cloth)
 	# Shoulder patches / insignia
 	_box(Vector3(-0.31, 0.13, -0.02), Vector3(0.1, 0.11, 0.12), trim)
 	_box(Vector3(0.31, 0.13, -0.02), Vector3(0.1, 0.11, 0.12), trim)
 	# Belt buckle
 	_box(Vector3(0, -0.28, -0.22), Vector3(0.11, 0.07, 0.035), metal)
+	# Small belt loops and a back collar detail
+	for side in [-1.0, 1.0]:
+		_box(Vector3(side * 0.2, -0.27, -0.17), Vector3(0.045, 0.11, 0.04), trim)
+	_box(Vector3(0, 0.29, 0.16), Vector3(0.22, 0.12, 0.08), dark)
 
 func _uniform_color() -> Color:
 	match role_id:
