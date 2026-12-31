@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility_map.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/first_person_player.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/facility_pickups.gd" id="3_pickups"]
+[ext_resource type="Script" path="res://scripts/facility_npc_spawner.gd" id="4_npcs"]
 
 [sub_resource type="Environment" id="FacilityEnvironment"]
 background_mode = 1
@@ -25,6 +26,9 @@ script = ExtResource("1_map")
 
 [node name="FacilityPickups" type="Node3D" parent="."]
 script = ExtResource("3_pickups")
+
+[node name="FacilityNPCs" type="Node3D" parent="."]
+script = ExtResource("4_npcs")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.4, 0)
