@@ -4,6 +4,7 @@ class_name AccessDoor
 @export_range(0, 5) var required_access_level: int = 1
 @export var door_label: String = "SECURITY DOOR"
 @export var open_angle_degrees: float = 95.0
+@export var door_size: Vector3 = Vector3(0.22, 2.8, 3.2)
 
 var is_open := false
 var _closed_rotation := 0.0
@@ -21,7 +22,7 @@ func _ready() -> void:
 	material.roughness = 0.38
 	_mesh = MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(0.22, 2.8, 3.2)
+	box.size = door_size
 	_mesh.mesh = box
 	_mesh.material_override = material
 	add_child(_mesh)
