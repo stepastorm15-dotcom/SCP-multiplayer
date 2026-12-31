@@ -26,3 +26,18 @@ func _spawn_group(role_id: String, role_title: String, center: Vector3, extents:
 		npc.set("patrol_half_extents", extents)
 		npc.set("move_speed", 1.7 if role_id == "d_class" else 2.0)
 		add_child(npc)
+
+## Local prototype: scientists can call nearby security NPCs for assistance.
+func alert_security(source_npc: Node3D) -> void:
+	var responders := 0
+	for child in get_children():
+		if child == source_npc or not child.has_method("show_dialogue"):
+			continue
+		var role := str(child.get("role_id"))
+		if role == "security" or role == "swat":
+			child.show_dialogue("Получен вызов! Проверяю ситуацию.", 4.0)
+			if child.has_method("respond_to_alert"):
+				child.respond_to_alert(source_npc.global_position)
+			responders += 1
+	if responders == 0:
+		source_npc.show_dialogue("Вызов отправлен, но охрана пока недоступна.", 4.0)
