@@ -94,6 +94,15 @@ text = "Выбери способ игры."
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="SaveSlotLabel" type="Label" parent="Center/Margin/Panel/Content"]
+layout_mode = 2
+text = "Слот сохранения:"
+
+[node name="SaveSlotOption" type="OptionButton" parent="Center/Margin/Panel/Content"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="ContinueSaveButton" type="Button" parent="Center/Margin/Panel/Content"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -113,6 +122,7 @@ text = "Назад"
 [connection signal="pressed" from="Center/Margin/Panel/Content/PublicButton" to="." method="_on_public_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/JoinButton" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/CreateButton" to="." method="_on_create_pressed"]
+[connection signal="item_selected" from="Center/Margin/Panel/Content/SaveSlotOption" to="." method="_on_save_slot_selected"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/ContinueSaveButton" to="." method="_on_continue_save_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/StartTestButton" to="." method="_on_start_test_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/BackButton" to="." method="_on_back_pressed"]
