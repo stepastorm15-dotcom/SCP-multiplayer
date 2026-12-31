@@ -33,8 +33,8 @@ func _build_scp_wing() -> void:
 	_add_wall(Vector3(center.x, 1.8, 7.0), Vector3(14.0, WALL_HEIGHT, WALL_THICKNESS))
 	_add_wall(Vector3(36.0, 1.8, 0.0), Vector3(WALL_THICKNESS, WALL_HEIGHT, 14.0))
 	# Short connector from the existing SWAT-side corridor into containment.
-	_add_wall(Vector3(22.0, 1.8, -7.0), Vector3(0.3, WALL_HEIGHT, 14.0))
-	_add_wall(Vector3(22.0, 1.8, 7.0), Vector3(0.3, WALL_HEIGHT, 14.0))
+	_add_wall(Vector3(22.0, 1.8, -4.5), Vector3(0.3, WALL_HEIGHT, 5.0))
+	_add_wall(Vector3(22.0, 1.8, 4.5), Vector3(0.3, WALL_HEIGHT, 5.0))
 	_add_wall(Vector3(29.0, 1.8, -0.2), Vector3(0.22, WALL_HEIGHT, 5.2))
 	_add_wall(Vector3(29.0, 1.8, 5.8), Vector3(0.22, WALL_HEIGHT, 2.4))
 	_add_sign(Vector3(29.0, 2.8, -6.72), "SCP CONTAINMENT", "RESTRICTED ACCESS")
