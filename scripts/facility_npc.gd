@@ -21,6 +21,7 @@ var escort_target: Node3D
 var current_health := 100
 var defeated := false
 var security_call_cooldown := 0.0
+var security_call_cooldown := 0.0
 
 func _ready() -> void:
 	current_health = max_health
@@ -186,6 +187,7 @@ func _physics_process(delta: float) -> void:
 			wait_timer = 0.0
 		else:
 			wait_timer = 0.15
+	security_call_cooldown = maxf(0.0, security_call_cooldown - delta)
 	security_call_cooldown = maxf(0.0, security_call_cooldown - delta)
 	perception_timer -= delta
 	alert_cooldown = maxf(0.0, alert_cooldown - delta)
