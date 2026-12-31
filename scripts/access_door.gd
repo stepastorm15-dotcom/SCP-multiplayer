@@ -7,6 +7,7 @@ class_name AccessDoor
 @export var door_size: Vector3 = Vector3(0.22, 2.8, 3.2)
 
 var is_open := false
+var is_locked := false
 var _closed_rotation := 0.0
 var _mesh: MeshInstance3D
 var _collision: CollisionShape3D
@@ -44,15 +45,40 @@ func _ready() -> void:
 	_status_light.material_override = light_material
 	add_child(_status_light)
 
+func set_locked(locked: bool) -> void:
+	is_locked = locked
+	if is_locked and is_open:
+		is_open = false
+		_collision.set_deferred("disabled", false)
+		var close_tween := create_tween()
+		close_tween.set_trans(Tween.TRANS_CUBIC)
+		close_tween.set_ease(Tween.EASE_IN_OUT)
+		close_tween.tween_property(self, "rotation:y", _closed_rotation, 0.65)
+	_update_status_light()
+
+func _update_status_light() -> void:
+	if not is_instance_valid(_status_light):
+		return
+	var light_material := _status_light.material_override as StandardMaterial3D
+	if is_locked:
+		light_material.albedo_color = Color(0.95, 0.12, 0.08)
+		light_material.emission = Color(0.9, 0.04, 0.02)
+	elif is_open:
+		light_material.albedo_color = Color(0.15, 0.85, 0.3)
+		light_material.emission = Color(0.08, 0.8, 0.2)
+	else:
+		light_material.albedo_color = Color(0.9, 0.18, 0.12)
+		light_material.emission = Color(0.9, 0.08, 0.04)
+
 func interact(access_level: int) -> String:
+	if is_locked:
+		return "Камера D-класса заперта до 06:00."
 	if access_level < required_access_level:
 		return "Доступ запрещён: " + door_label + ". Требуется уровень %d." % required_access_level
 	is_open = not is_open
 	_collision.set_deferred("disabled", is_open)
 	var target := _closed_rotation + (deg_to_rad(open_angle_degrees) if is_open else 0.0)
-	var light_material := _status_light.material_override as StandardMaterial3D
-	light_material.albedo_color = Color(0.15, 0.85, 0.3) if is_open else Color(0.9, 0.18, 0.12)
-	light_material.emission = Color(0.08, 0.8, 0.2) if is_open else Color(0.9, 0.08, 0.04)
+	_update_status_light()
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_IN_OUT)
