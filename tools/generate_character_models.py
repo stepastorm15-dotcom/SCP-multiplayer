@@ -37,6 +37,10 @@ MATS = {
     "lab": mat("Lab coat", (0.78, 0.84, 0.86)),
     "green": mat("Rebel olive", (0.18, 0.23, 0.12)),
     "red": mat("Rebel red trim", (0.45, 0.055, 0.045)),
+    "suit": mat("Foundation director suit", (0.018, 0.022, 0.03), 0.52),
+    "shirt": mat("Director shirt", (0.78, 0.81, 0.84)),
+    "tie": mat("Director tie", (0.035, 0.045, 0.06)),
+    "scarf": mat("Rebel leader scarf", (0.055, 0.06, 0.065)),
 }
 
 def rounded_box(name, loc, scale, material, bevel=0.07, segments=3):
@@ -78,6 +82,10 @@ def build_character(role):
         uniform, trim, shirt = MATS["navy"], MATS["gold"], MATS["navy"]
     elif role == "SWAT":
         uniform, trim, shirt = MATS["black"], MATS["navy"], MATS["black"]
+    elif role == "Foundation Head":
+        uniform, trim, shirt = MATS["suit"], MATS["gold"], MATS["suit"]
+    elif role == "Rebel Head":
+        uniform, trim, shirt = MATS["green"], MATS["red"], MATS["green"]
     else:
         uniform, trim, shirt = MATS["green"], MATS["red"], MATS["green"]
 
@@ -94,10 +102,18 @@ def build_character(role):
     rounded_box("Nose", (0, -0.265, 1.89), (0.065, 0.045, 0.075), MATS["skin"], 0.025, 3)
     rounded_box("Mouth", (0, -0.255, 1.825), (0.105, 0.018, 0.018), MATS["hair"], 0.008, 2)
 
-    # Hair cap and simple side hair.
-    rounded_box("Hair cap", (0, 0.015, 2.16), (0.55, 0.49, 0.12), MATS["hair"], 0.07, 4)
-    for x in (-0.25, 0.25):
-        rounded_box("Side hair", (x, 0.005, 2.045), (0.07, 0.43, 0.20), MATS["hair"], 0.035, 3)
+    # Hair cap and role-specific leader hairstyles.
+    if role == "Foundation Head":
+        sphere("Director swept hair", (0, 0.02, 2.14), (0.28, 0.25, 0.14), MATS["hair"])
+        rounded_box("Director side hair", (0, 0.0, 2.07), (0.54, 0.43, 0.16), MATS["hair"], 0.06, 4)
+    elif role == "Rebel Head":
+        sphere("Rebel leader hair", (0, 0.02, 2.14), (0.29, 0.25, 0.16), MATS["hair"])
+        for x in (-0.24, 0.24):
+            rounded_box("Messy hair lock", (x, -0.02, 2.10), (0.12, 0.40, 0.23), MATS["hair"], 0.055, 4)
+    else:
+        rounded_box("Hair cap", (0, 0.015, 2.16), (0.55, 0.49, 0.12), MATS["hair"], 0.07, 4)
+        for x in (-0.25, 0.25):
+            rounded_box("Side hair", (x, 0.005, 2.045), (0.07, 0.43, 0.20), MATS["hair"], 0.035, 3)
 
     # Arms, articulated-looking sleeves, cuffs and hands.
     for side in (-1, 1):
@@ -137,6 +153,17 @@ def build_character(role):
         rounded_box("Tie", (0, -0.265, 1.52), (0.055, 0.025, 0.25), MATS["navy"], 0.012, 2)
     elif role == "Rebel":
         rounded_box("Shoulder strap", (0.05, -0.245, 1.35), (0.10, 0.035, 0.58), MATS["red"], 0.02, 3)
+    elif role == "Foundation Head":
+        rounded_box("White dress shirt", (0, -0.247, 1.34), (0.27, 0.035, 0.52), MATS["shirt"], 0.025, 3)
+        rounded_box("Black tie", (0, -0.275, 1.43), (0.065, 0.025, 0.34), MATS["tie"], 0.012, 2)
+        rounded_box("Suit lapel left", (-0.16, -0.267, 1.42), (0.12, 0.035, 0.40), MATS["suit"], 0.02, 3)
+        rounded_box("Suit lapel right", (0.16, -0.267, 1.42), (0.12, 0.035, 0.40), MATS["suit"], 0.02, 3)
+        rounded_box("Foundation insignia", (-0.23, -0.30, 1.48), (0.11, 0.018, 0.11), MATS["gold"], 0.025, 3)
+    elif role == "Rebel Head":
+        rounded_box("Rebel scarf", (0, -0.01, 1.72), (0.56, 0.48, 0.16), MATS["scarf"], 0.07, 4)
+        rounded_box("Red rebel armband", (0.55, -0.01, 1.32), (0.035, 0.38, 0.15), MATS["red"], 0.012, 2)
+        rounded_box("Cross chest strap", (0.08, -0.29, 1.30), (0.10, 0.035, 0.58), MATS["black"], 0.02, 3)
+        rounded_box("Rebel emblem", (-0.20, -0.30, 1.48), (0.14, 0.02, 0.13), MATS["red"], 0.025, 3)
 
     # Apply modifiers for clean export and join all meshes into one named mesh per character.
     bpy.ops.object.select_all(action="SELECT")
@@ -165,7 +192,7 @@ def build_character(role):
         export_apply=True,
     )
 
-for role_name in ("D-Class", "Scientist", "Security", "SWAT", "Rebel"):
+for role_name in ("D-Class", "Scientist", "Security", "SWAT", "Rebel", "Foundation Head", "Rebel Head"):
     build_character(role_name)
 
-print("Exported five SCP Multiplayer character GLBs to:", OUT_DIR)
+print("Exported seven SCP Multiplayer character GLBs to:", OUT_DIR)
