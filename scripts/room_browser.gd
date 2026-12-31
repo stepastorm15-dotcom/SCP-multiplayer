@@ -5,6 +5,7 @@ extends Control
 @onready var code_display: Label = $Center/Margin/Panel/Content/CodeDisplay
 @onready var class_option: OptionButton = $Center/Margin/Panel/Content/ClassOption
 @onready var save_slot_option: OptionButton = $Center/Margin/Panel/Content/SaveSlotOption
+@onready var save_name_input: LineEdit = $Center/Margin/Panel/Content/SaveNameInput
 
 const CLASS_IDS := ["d_class", "scientist", "security", "swat"]
 const CLASS_NAMES := ["D-класс", "Учёный", "Охрана", "Спецназ"]
@@ -22,7 +23,7 @@ func _ready() -> void:
 	_on_class_selected(0)
 	save_slot_option.clear()
 	for slot in range(1, 4):
-		save_slot_option.add_item("Слот %d" % slot, slot)
+		save_slot_option.add_item(LocalSaveManager.get_slot_name(slot), slot)
 	var active_slot: int = LocalSaveManager.current_slot
 	save_slot_option.select(active_slot - 1)
 	_update_save_slot_status()
@@ -37,10 +38,33 @@ func _on_save_slot_selected(index: int) -> void:
 	LocalSaveManager.select_slot(slot)
 	_update_save_slot_status()
 
+func _on_rename_save_pressed() -> void:
+	var slot := save_slot_option.selected + 1
+	var new_name := save_name_input.text.strip_edges()
+	if new_name.is_empty():
+		status_label.text = "Введи название сохранения."
+		return
+	if not LocalSaveManager.rename_slot(slot, new_name):
+		status_label.text = "Не удалось переименовать слот."
+		return
+	save_slot_option.set_item_text(save_slot_option.selected, LocalSaveManager.get_slot_name(slot))
+	save_name_input.clear()
+	_update_save_slot_status()
+
+func _on_delete_save_pressed() -> void:
+	var slot := save_slot_option.selected + 1
+	if not LocalSaveManager.has_save(slot):
+		status_label.text = "В этом слоте нет сохранения."
+		return
+	if not LocalSaveManager.delete_slot(slot):
+		status_label.text = "Не удалось удалить сохранение."
+		return
+	_update_save_slot_status()
+
 func _update_save_slot_status() -> void:
 	var slot := save_slot_option.selected + 1
 	var state := "есть сохранение" if LocalSaveManager.has_save(slot) else "пустой"
-	status_label.text = "Слот %d: %s." % [slot, state]
+	status_label.text = "%s: %s." % [LocalSaveManager.get_slot_name(slot), state]
 
 func _on_public_pressed() -> void:
 	status_label.text = "Публичный онлайн-поиск пока недоступен. Можно запустить локальный тест ниже."
