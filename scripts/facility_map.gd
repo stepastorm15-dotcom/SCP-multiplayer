@@ -164,6 +164,13 @@ func _build_visual_details() -> void:
 	for x in [-5.0, 0.0, 5.0, 10.0, 15.0]:
 		_add_detail_box(Vector3(x, 3.48, 0.0), Vector3(1.7, 0.055, 0.72), trim_material)
 		_add_detail_box(Vector3(x, 3.445, 0.0), Vector3(1.42, 0.025, 0.48), light_material)
+		var corridor_light := OmniLight3D.new()
+		corridor_light.position = Vector3(x, 3.15, 0.0)
+		corridor_light.light_color = Color(0.68, 0.78, 1.0)
+		corridor_light.light_energy = 0.42
+		corridor_light.omni_range = 5.5
+		corridor_light.shadow_enabled = false
+		add_child(corridor_light)
 
 	# D-block ceiling panels and warm safety markers.
 	for z in [-4.5, 0.0, 4.5]:
