@@ -3,6 +3,7 @@ extends CharacterBody3D
 @export var move_speed := 5.0
 @export var mouse_sensitivity := 0.002
 @export var gravity := 18.0
+@export var max_health := 100
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 
@@ -10,9 +11,12 @@ var look_enabled := true
 var inventory: PlayerInventory
 var status_label: Label
 var inventory_label: Label
+var current_health := 100
+var armor_bonus := 0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	current_health = max_health
 	inventory = PlayerInventory.new()
 	add_child(inventory)
 	inventory.set_access_level(0)
@@ -37,11 +41,45 @@ func _show_status(message: String) -> void:
 
 func _refresh_inventory() -> void:
 	if inventory_label != null:
-		inventory_label.text = "Инвентарь: " + inventory.get_access_name()
+		inventory_label.text = "Здоровье: %d | Броня: +%d | %s" % [current_health, armor_bonus, inventory.get_access_name()]
 
 func give_access_card(level: int) -> void:
 	inventory.set_access_level(level)
 	_refresh_inventory()
+
+func collect_pickup(kind: String, item_key: String, level: int, bonus: int, label_text: String) -> String:
+	match kind:
+		"access_card":
+			if level <= inventory.access_level:
+				return "У тебя уже есть карта такого или более высокого уровня."
+			inventory.set_access_level(level)
+		"armor", "helmet":
+			armor_bonus += max(0, bonus)
+			max_health += max(0, bonus)
+			current_health += max(0, bonus)
+		"weapon", "medkit":
+			inventory.add_item(item_key)
+		_:
+			return "Неизвестный предмет."
+	_refresh_inventory()
+	return "Получено: " + label_text
+
+func _interact() -> void:
+	var origin := camera.global_position
+	var endpoint := origin + (-camera.global_transform.basis.z * 3.2)
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		_show_status("Рядом нет объекта для взаимодействия.")
+		return
+	var target: Object = hit.get("collider")
+	if target is PickupItem:
+		_show_status(target.interact(self))
+	elif target != null and target.has_method("interact"):
+		_show_status(target.interact(inventory.access_level))
+	else:
+		_show_status("Этот объект нельзя использовать.")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -57,21 +95,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
-
-func _interact() -> void:
-	var origin := camera.global_position
-	var endpoint := origin + (-camera.global_transform.basis.z * 3.2)
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
-	query.exclude = [self]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		_show_status("Рядом нет объекта для взаимодействия.")
-		return
-	var target: Object = hit.get("collider")
-	if target != null and target.has_method("interact"):
-		_show_status(target.interact(inventory.access_level))
-	else:
-		_show_status("Этот объект нельзя открыть.")
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
