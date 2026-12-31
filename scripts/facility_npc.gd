@@ -12,6 +12,9 @@ var wait_timer := 0.0
 var gravity := 18.0
 var speech_timer := 0.0
 var speech_label: Label3D
+var perception_timer := 0.0
+var alert_cooldown := 0.0
+var player_in_range := false
 
 func _ready() -> void:
 	_build_appearance()
@@ -104,7 +107,40 @@ func react_to_chat(message: String) -> String:
 	show_dialogue(line)
 	return line
 
+
+func _check_nearby_player() -> void:
+	var nearest: Node3D = null
+	var nearest_distance := 6.0
+	for candidate in get_tree().get_nodes_in_group("players"):
+		if not candidate is Node3D:
+			continue
+		var distance := global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	if nearest == null:
+		player_in_range = false
+		return
+	if player_in_range or alert_cooldown > 0.0:
+		return
+	player_in_range = true
+	alert_cooldown = 7.0
+	match role_id:
+		"security":
+			show_dialogue("Стойте. Назовите цель пребывания в секторе.", 3.0)
+		"swat":
+			show_dialogue("Внимание. Не приближайтесь без разрешения.", 3.0)
+		"scientist":
+			show_dialogue("Пожалуйста, соблюдайте порядок в лабораторном секторе.", 3.0)
+		_:
+			show_dialogue("Кажется, кто-то подошёл.", 3.0)
+
 func _physics_process(delta: float) -> void:
+	perception_timer -= delta
+	alert_cooldown = maxf(0.0, alert_cooldown - delta)
+	if perception_timer <= 0.0:
+		perception_timer = 0.5
+		_check_nearby_player()
 	if speech_timer > 0.0:
 		speech_timer -= delta
 		if speech_timer <= 0.0 and is_instance_valid(speech_label):
