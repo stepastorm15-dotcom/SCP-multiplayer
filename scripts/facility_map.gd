@@ -56,7 +56,11 @@ func _build_room(center: Vector3, size: Vector2, sign_text: String, subtitle: St
 	_add_wall(Vector3(center.x, WALL_HEIGHT / 2.0, center.z - size.y / 2.0), Vector3(size.x, WALL_HEIGHT, WALL_THICKNESS))
 	_add_wall(Vector3(center.x, WALL_HEIGHT / 2.0, center.z + size.y / 2.0), Vector3(size.x, WALL_HEIGHT, WALL_THICKNESS))
 	_add_wall(Vector3(center.x - size.x / 2.0, WALL_HEIGHT / 2.0, center.z), Vector3(WALL_THICKNESS, WALL_HEIGHT, size.y))
-	_add_wall(Vector3(center.x + size.x / 2.0, WALL_HEIGHT / 2.0, center.z), Vector3(WALL_THICKNESS, WALL_HEIGHT, size.y))
+	if sign_text == "SWAT":
+		_add_wall(Vector3(center.x + size.x / 2.0, WALL_HEIGHT / 2.0, center.z - 4.5), Vector3(WALL_THICKNESS, WALL_HEIGHT, 5.0))
+		_add_wall(Vector3(center.x + size.x / 2.0, WALL_HEIGHT / 2.0, center.z + 4.5), Vector3(WALL_THICKNESS, WALL_HEIGHT, 5.0))
+	else:
+		_add_wall(Vector3(center.x + size.x / 2.0, WALL_HEIGHT / 2.0, center.z), Vector3(WALL_THICKNESS, WALL_HEIGHT, size.y))
 	if not sign_text.is_empty():
 		_add_sign(Vector3(center.x, 2.8, center.z - size.y / 2.0 + 0.22), sign_text, subtitle)
 
