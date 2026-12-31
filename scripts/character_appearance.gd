@@ -7,6 +7,9 @@ var materials: Dictionary = {}
 var animated_arms: Array[MeshInstance3D] = []
 var animated_legs: Array[MeshInstance3D] = []
 var animation_clock := 0.0
+var gait_phase := 0.0
+var movement_blend := 0.0
+var breathing_clock := 0.0
 var torso_mesh: MeshInstance3D
 var head_mesh: MeshInstance3D
 var previous_yaw := 0.0
@@ -133,31 +136,44 @@ func _process(delta: float) -> void:
 	var moving_backwards := false
 	if actor is CharacterBody3D:
 		var horizontal_velocity := Vector2(actor.velocity.x, actor.velocity.z)
-		speed_ratio = clampf(horizontal_velocity.length() / 3.5, 0.0, 1.0)
+		speed_ratio = clampf(horizontal_velocity.length() / 5.0, 0.0, 1.0)
 		if horizontal_velocity.length() > 0.15:
 			var facing := -actor.global_transform.basis.z
 			moving_backwards = facing.dot(Vector3(actor.velocity.x, 0.0, actor.velocity.z)) < 0.0
 		var yaw_delta := wrapf(actor.rotation.y - previous_yaw, -PI, PI)
 		turn_velocity = lerpf(turn_velocity, clampf(yaw_delta / maxf(delta, 0.001), -3.0, 3.0), minf(delta * 8.0, 1.0))
 		previous_yaw = actor.rotation.y
-	animation_clock += delta * (8.0 if speed_ratio > 0.05 else 2.0)
+
+	# Smoothly blend between idle, walking and running instead of snapping poses.
+	movement_blend = move_toward(movement_blend, speed_ratio, delta * 3.5)
+	var is_running := speed_ratio > 0.72
+	var gait_rate := 5.8 if not is_running else 9.2
+	var gait_amplitude := 0.34 if not is_running else 0.62
 	var direction := -1.0 if moving_backwards else 1.0
-	var swing := sin(animation_clock) * 0.48 * speed_ratio * direction
+	if movement_blend > 0.025:
+		gait_phase += delta * gait_rate * lerpf(0.55, 1.0, speed_ratio)
+	var swing := sin(gait_phase) * gait_amplitude * movement_blend * direction
 	for index in range(animated_arms.size()):
 		var side := -1.0 if index == 0 else 1.0
 		animated_arms[index].rotation.x = swing * side
 	for index in range(animated_legs.size()):
 		var side := -1.0 if index == 0 else 1.0
 		animated_legs[index].rotation.x = -swing * side
-	var idle_sway := sin(animation_clock) * 0.025 * (1.0 - speed_ratio)
+
+	breathing_clock += delta * 1.7
+	var idle_amount := 1.0 - movement_blend
+	var idle_sway := sin(breathing_clock) * 0.018 * idle_amount
 	for arm in animated_arms:
 		arm.rotation.z = idle_sway
-	# Subtle bounce, torso lean and head counter-rotation make movement and turns feel less mechanical.
-	position.y = absf(sin(animation_clock * 2.0)) * 0.045 * speed_ratio
+	# Running has a stronger bounce and forward lean; idle uses a subtle breathing motion.
+	var bounce_amount := 0.018 if not is_running else 0.055
+	position.y = absf(sin(gait_phase * 2.0)) * bounce_amount * movement_blend
 	if torso_mesh:
-		torso_mesh.rotation.z = clampf(-turn_velocity * 0.035, -0.12, 0.12) + sin(animation_clock) * 0.018 * speed_ratio
+		torso_mesh.rotation.z = clampf(-turn_velocity * 0.035, -0.12, 0.12) + sin(gait_phase) * 0.018 * movement_blend
+		torso_mesh.rotation.x = (-0.035 if is_running else 0.0) * movement_blend + sin(breathing_clock) * 0.008 * idle_amount
 	if head_mesh:
 		head_mesh.rotation.y = clampf(-turn_velocity * 0.025, -0.1, 0.1)
+		head_mesh.rotation.x = sin(breathing_clock * 0.5) * 0.012 * idle_amount
 
 func _uniform_color() -> Color:
 	match role_id:
