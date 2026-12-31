@@ -61,5 +61,29 @@ func _on_forest_pressed() -> void:
 func _on_gold_pressed() -> void:
 	_buy_or_equip_cosmetic("gold_trim", "Золотая отделка")
 
+func _buy_or_equip_accessory(accessory_id: String, title: String) -> void:
+	if LocalSaveManager.owns_accessory(accessory_id):
+		LocalSaveManager.equip_accessory(accessory_id)
+		status_label.text = "Аксессуар «%s» выбран. Он появится при следующем запуске игровой сцены." % title
+		return
+	var price := LocalSaveManager.get_accessory_price(accessory_id)
+	if LocalSaveManager.coins < price:
+		status_label.text = "Не хватает %d монет для аксессуара «%s»." % [price - LocalSaveManager.coins, title]
+		return
+	if LocalSaveManager.purchase_accessory(accessory_id):
+		LocalSaveManager.equip_accessory(accessory_id)
+		status_label.text = "Аксессуар «%s» куплен и выбран." % title
+	else:
+		status_label.text = "Не удалось купить аксессуар."
+
+func _on_radio_pressed() -> void:
+	_buy_or_equip_accessory("radio_pack", "Радиорюкзак")
+
+func _on_visor_pressed() -> void:
+	_buy_or_equip_accessory("visor", "Визор")
+
+func _on_badge_pressed() -> void:
+	_buy_or_equip_accessory("foundation_badge", "Знак Фонда")
+
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
