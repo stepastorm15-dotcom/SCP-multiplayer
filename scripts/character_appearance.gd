@@ -4,6 +4,9 @@ extends Node3D
 @export var role_id := "d_class"
 
 var materials: Dictionary = {}
+var animated_arms: Array[MeshInstance3D] = []
+var animated_legs: Array[MeshInstance3D] = []
+var animation_clock := 0.0
 
 func _ready() -> void:
 	build(role_id)
@@ -13,6 +16,8 @@ func build(role: String) -> void:
 	for child in get_children():
 		child.queue_free()
 	materials.clear()
+	animated_arms.clear()
+	animated_legs.clear()
 	var cloth := _mat(_uniform_color())
 	var dark := _mat(Color(0.055, 0.065, 0.08))
 	var skin := _mat(Color(0.72, 0.48, 0.34))
@@ -43,7 +48,8 @@ func build(role: String) -> void:
 	_box(Vector3(0, 0.49, -0.205), Vector3(0.09, 0.025, 0.018), dark)
 	# Arms and hands
 	for side in [-1.0, 1.0]:
-		_capsule(0.085, 0.43, Vector3(side * 0.36, 0.0, 0), cloth)
+		var arm := _capsule(0.085, 0.43, Vector3(side * 0.36, 0.0, 0), cloth)
+		animated_arms.append(arm)
 		_sphere(Vector3(side * 0.36, -0.27, -0.01), Vector3(0.09, 0.09, 0.09), skin)
 		# Cuffs and small glove panels
 		_box(Vector3(side * 0.36, -0.205, -0.01), Vector3(0.18, 0.055, 0.16), dark if role_id in ["security", "swat", "rebel_head"] else trim)
@@ -52,7 +58,8 @@ func build(role: String) -> void:
 		# Boot sole
 		_box(Vector3(side * 0.14, -0.895, -0.045), Vector3(0.24, 0.035, 0.35), rubber)
 		# Legs and boots
-		_capsule(0.115, 0.48, Vector3(side * 0.14, -0.53, 0), dark if role_id in ["security", "swat", "rebel_head"] else cloth)
+		var leg := _capsule(0.115, 0.48, Vector3(side * 0.14, -0.53, 0), dark if role_id in ["security", "swat", "rebel_head"] else cloth)
+		animated_legs.append(leg)
 		_box(Vector3(side * 0.14, -0.82, -0.045), Vector3(0.23, 0.13, 0.34), dark)
 	# Role-specific uniform details
 	if role_id == "scientist":
@@ -96,6 +103,24 @@ func build(role: String) -> void:
 	for side in [-1.0, 1.0]:
 		_box(Vector3(side * 0.2, -0.27, -0.17), Vector3(0.045, 0.11, 0.04), trim)
 	_box(Vector3(0, 0.29, 0.16), Vector3(0.22, 0.12, 0.08), dark)
+
+func _process(delta: float) -> void:
+	var speed_ratio := 0.0
+	var actor := get_parent()
+	if actor is CharacterBody3D:
+		var horizontal_speed := Vector2(actor.velocity.x, actor.velocity.z).length()
+		speed_ratio = clampf(horizontal_speed / 3.5, 0.0, 1.0)
+	animation_clock += delta * (8.0 if speed_ratio > 0.05 else 2.0)
+	var swing := sin(animation_clock) * 0.48 * speed_ratio
+	for index in range(animated_arms.size()):
+		var side := -1.0 if index == 0 else 1.0
+		animated_arms[index].rotation.x = swing * side
+	for index in range(animated_legs.size()):
+		var side := -1.0 if index == 0 else 1.0
+		animated_legs[index].rotation.x = -swing * side
+	var idle_sway := sin(animation_clock) * 0.025 * (1.0 - speed_ratio)
+	for arm in animated_arms:
+		arm.rotation.z = idle_sway
 
 func _uniform_color() -> Color:
 	match role_id:
