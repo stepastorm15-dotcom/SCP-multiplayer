@@ -27,15 +27,15 @@ var player_class_id := "d_class"
 
 func _ready() -> void:
 	add_to_group("players")
-	var appearance := Node3D.new()
-	appearance.set_script(load("res://scripts/character_appearance.gd"))
-	appearance.role_id = starting_class
-	add_child(appearance)
 	var profile := ConfigFile.new()
 	if profile.load("user://player_profile.cfg") == OK:
 		starting_class = str(profile.get_value("player", "class_id", starting_class))
 	if not SPAWN_POINTS.has(starting_class):
 		starting_class = "d_class"
+	var appearance_script = load("res://scripts/character_appearance.gd")
+	var appearance = appearance_script.new()
+	appearance.role_id = starting_class
+	add_child(appearance)
 	position = SPAWN_POINTS[starting_class]
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	inventory = PlayerInventory.new()
