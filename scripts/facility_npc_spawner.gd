@@ -70,7 +70,7 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 					nearest_z = float(cell_z)
 			if player.has_method("begin_night_escort"):
 				player.begin_night_escort(Vector3(-18.0, player.global_position.y, nearest_z))
-			for child in get_children():
+	for child in get_children():
 		if not child.has_method("show_dialogue"):
 			continue
 		var role := str(child.get("role_id"))
