@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/shop.gd" id="1_shop"]
+
+[node name="Shop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_shop")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.045, 0.055, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "МАГАЗИН SCP"
+horizontal_alignment = 1
+
+[node name="CoinsLabel" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Баланс: 0 монет"
+horizontal_alignment = 1
+
+[node name="RewardInfo" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "Награда за время игры: 10 монет за полную минуту."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FoundationButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Глава Фонда — 10 000 монет"
+
+[node name="RebelButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Глава повстанцев — 5 000 монет"
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Выбери покупку."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Назад"
+
+[connection signal="pressed" from="Center/Panel/Content/FoundationButton" to="." method="_on_foundation_pressed"]
+[connection signal="pressed" from="Center/Panel/Content/RebelButton" to="." method="_on_rebel_pressed"]
+[connection signal="pressed" from="Center/Panel/Content/BackButton" to="." method="_on_back_pressed"]
