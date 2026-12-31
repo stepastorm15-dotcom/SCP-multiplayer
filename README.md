@@ -18,6 +18,7 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Picking up a weapon as D-class changes the player into a rebel in the local prototype.
 - Local NPC population spawns D-class, scientists, security and SWAT in their respective room zones.
 - NPCs have simple collision-aware wandering patrols and role-colored placeholder models.
+- D-block cell doors lock from 00:00 until 06:00; during the night routine, D-class players are automatically escorted back toward the nearest cell and security NPCs respond.
 - Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
 - Shop and settings buttons are visible placeholders.
