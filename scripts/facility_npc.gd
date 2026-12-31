@@ -16,6 +16,7 @@ var perception_timer := 0.0
 var alert_cooldown := 0.0
 var player_in_range := false
 var forced_destination := false
+var escort_target: Node3D
 
 func _ready() -> void:
 	_build_appearance()
@@ -54,6 +55,18 @@ func respond_to_alert(target: Vector3) -> void:
 	target_position = target
 	forced_destination = true
 	wait_timer = 0.0
+
+func start_player_escort(target: Node3D) -> void:
+	if role_id != "security" and role_id != "swat":
+		return
+	escort_target = target
+	forced_destination = true
+	show_dialogue("Иду рядом. Следуй к камере блока D.", 4.0)
+
+func stop_player_escort() -> void:
+	escort_target = null
+	forced_destination = false
+	_choose_target()
 
 func return_to_d_block(destination: Vector3) -> void:
 	if role_id != "d_class":
@@ -141,6 +154,14 @@ func _check_nearby_player() -> void:
 			show_dialogue("Кажется, кто-то подошёл.", 3.0)
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(escort_target):
+		var follow_offset := escort_target.global_position - global_position
+		follow_offset.y = 0.0
+		if follow_offset.length() > 1.5:
+			target_position = escort_target.global_position + Vector3(1.2, 0.0, 0.8)
+			wait_timer = 0.0
+		else:
+			wait_timer = 0.15
 	perception_timer -= delta
 	alert_cooldown = maxf(0.0, alert_cooldown - delta)
 	if perception_timer <= 0.0:
