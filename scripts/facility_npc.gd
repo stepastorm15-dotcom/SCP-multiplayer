@@ -49,6 +49,12 @@ func _build_appearance() -> void:
 	speech_label.visible = false
 	add_child(speech_label)
 
+func respond_to_alert(target: Vector3) -> void:
+	if role_id != "security" and role_id != "swat":
+		return
+	target_position = target
+	wait_timer = 0.0
+
 func show_dialogue(line: String, duration: float = 3.5) -> void:
 	if not is_instance_valid(speech_label):
 		return
