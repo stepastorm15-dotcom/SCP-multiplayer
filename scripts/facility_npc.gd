@@ -49,6 +49,13 @@ func _build_appearance() -> void:
 	speech_label.visible = false
 	add_child(speech_label)
 
+func show_dialogue(line: String, duration: float = 3.5) -> void:
+	if not is_instance_valid(speech_label):
+		return
+	speech_label.text = line
+	speech_label.visible = true
+	speech_timer = duration
+
 func _role_color() -> Color:
 	match role_id:
 		"scientist": return Color(0.78, 0.82, 0.88)
@@ -71,7 +78,11 @@ func react_to_chat(message: String) -> String:
 		line = "Лучше держаться подальше от камер содержания."
 	elif normalized.contains("помоги") or normalized.contains("помощ"):
 		match role_id:
-			"scientist": line = "Я могу подсказать дорогу в лабораторию."
+			"scientist":
+				line = "Мне нужна помощь охраны!"
+				var manager := get_parent()
+				if manager != null and manager.has_method("alert_security"):
+					manager.alert_security(self)
 			"security", "swat": line = "Не отходи далеко от безопасной зоны."
 			_: line = "Сам пытаюсь найти выход отсюда."
 	elif normalized.contains("кто") or normalized.contains("что"):
@@ -84,9 +95,7 @@ func react_to_chat(message: String) -> String:
 		line = "Сейчас не могу отвлекаться, у меня работа в лаборатории."
 	elif role_id == "security" or role_id == "swat":
 		line = "Продолжай движение и не мешай патрулю."
-	speech_label.text = line
-	speech_label.visible = true
-	speech_timer = 3.5
+	show_dialogue(line)
 	return line
 
 func _physics_process(delta: float) -> void:
