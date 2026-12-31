@@ -112,15 +112,17 @@ func _player_is_looking_at_me() -> bool:
 	return hit.is_empty() or hit.get("collider") == self
 
 func _process_096(delta: float, seen: bool) -> void:
-	if seen:
+	if seen and gaze_seconds < gaze_required_seconds:
 		gaze_seconds += delta
-		alert_label.text = "НЕ СМОТРИ!" if gaze_seconds < gaze_required_seconds else "SCP-096: АКТИВЕН"
-		if gaze_seconds >= gaze_required_seconds:
-			_move_toward_target(delta, move_speed * 1.8)
-			_try_contact()
+	elif not seen and gaze_seconds < gaze_required_seconds:
+		gaze_seconds = maxf(0.0, gaze_seconds - delta * 0.5)
+	if gaze_seconds >= gaze_required_seconds:
+		alert_label.text = "SCP-096: АКТИВЕН"
+		_move_toward_target(delta, move_speed * 1.8)
+		_try_contact()
+	elif seen:
+		alert_label.text = "НЕ СМОТРИ!"
 	else:
-		if gaze_seconds < gaze_required_seconds:
-			gaze_seconds = maxf(0.0, gaze_seconds - delta * 0.5)
 		alert_label.text = "SCP-096"
 
 func _process_173(delta: float, seen: bool) -> void:
