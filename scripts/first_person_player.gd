@@ -21,6 +21,7 @@ var look_enabled := true
 var inventory: PlayerInventory
 var status_label: Label
 var inventory_label: Label
+var wallet_label: Label
 var current_health := 100
 var armor_bonus := 0
 var player_class_id := "d_class"
@@ -82,6 +83,12 @@ func _build_hud() -> void:
 	inventory_label.position = Vector2(18, 48)
 	inventory_label.add_theme_font_size_override("font_size", 16)
 	hud.add_child(inventory_label)
+	wallet_label = Label.new()
+	wallet_label.position = Vector2(18, 78)
+	wallet_label.add_theme_font_size_override("font_size", 16)
+	hud.add_child(wallet_label)
+	LocalSaveManager.wallet_changed.connect(_on_wallet_changed)
+	_on_wallet_changed(LocalSaveManager.coins)
 	_refresh_inventory()
 	_show_status("Класс: " + CLASS_DATA.get_title(player_class_id))
 
@@ -158,6 +165,10 @@ func _set_mobile_direction(direction: Vector2, pressed: bool) -> void:
 	else:
 		mobile_move -= direction
 	mobile_move = mobile_move.clamp(Vector2(-1, -1), Vector2(1, 1))
+
+func _on_wallet_changed(coins: int) -> void:
+	if wallet_label != null:
+		wallet_label.text = "Монеты: %d" % coins
 
 func _show_status(message: String) -> void:
 	if status_label != null:
