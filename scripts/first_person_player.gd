@@ -26,6 +26,7 @@ var armor_bonus := 0
 var player_class_id := "d_class"
 
 func _ready() -> void:
+	add_to_group("players")
 	var profile := ConfigFile.new()
 	if profile.load("user://player_profile.cfg") == OK:
 		starting_class = str(profile.get_value("player", "class_id", starting_class))
