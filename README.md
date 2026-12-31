@@ -30,6 +30,8 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Cosmetic uniform palettes: blue, forest and gold trim; ownership and equipped style persist per save slot.
 - Purchasable character accessories: radio pack (350), visor (500), Foundation badge (750); ownership and equipped accessory persist per save slot.
 - Procedural character appearance displays the equipped accessory when the facility scene loads.
+- First local SCP encounters: SCP-096 tracks how long the player looks at its head and activates after 10 seconds; SCP-173 stays still while directly observed and moves when the player looks away.
+- A dedicated containment wing is connected to the SWAT-side passage; the two encounters use line-of-sight obstruction checks and a non-graphic return-to-lab respawn.
 - Shop can equip owned cosmetic styles or purchase new ones; the selected style is applied to the player model when the facility loads.
 - Three independent save slots with rename and delete controls; deleting a slot also clears its local wallet and purchased-class unlocks.
 - Player inventory dictionary, access level, health, position, coins and class unlocks are included in local save data.
