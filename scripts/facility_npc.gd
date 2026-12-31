@@ -27,8 +27,8 @@ func _build_appearance() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = capsule
 	add_child(collision)
-	var appearance := Node3D.new()
-	appearance.set_script(load("res://scripts/character_appearance.gd"))
+	var appearance_script = load("res://scripts/character_appearance.gd")
+	var appearance = appearance_script.new()
 	appearance.role_id = role_id
 	add_child(appearance)
 	var label := Label3D.new()
