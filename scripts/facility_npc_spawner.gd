@@ -70,14 +70,12 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 					nearest_z = float(cell_z)
 			if player.has_method("begin_night_escort"):
 				player.begin_night_escort(Vector3(-18.0, player.global_position.y, nearest_z))
-		var d_class_count := 0
-	for child in get_children():
+			for child in get_children():
 		if not child.has_method("show_dialogue"):
 			continue
 		var role := str(child.get("role_id"))
 		if role == "d_class":
 			child.return_to_d_block(Vector3(-18.0, 0.9, [-4.5, 0.0, 4.5][randi_range(0, 2)]))
-			d_class_count += 1
 		elif role == "security" or role == "swat":
 			child.show_dialogue("Ночное ограничение активировано. Проверяю блок D.", 4.0)
 	for child in get_children():
