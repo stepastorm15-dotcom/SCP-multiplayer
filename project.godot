@@ -4,6 +4,9 @@
 config_version=5
 
 [application]
+
+[autoload]
+LocalSaveManager="*res://scripts/local_save_manager.gd"
 config/name="SCP Multiplayer"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
