@@ -1,16 +1,16 @@
 ; Engine configuration file.
-; SCP Multiplayer - Godot 4 starter project
+; SCP Multiplayer - Godot 4 project
 
 config_version=5
 
 [application]
-
-[autoload]
-LocalSaveManager="*res://scripts/local_save_manager.gd"
 config/name="SCP Multiplayer"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 config/description="A first-person multiplayer SCP facility game."
+
+[autoload]
+LocalSaveManager="*res://scripts/local_save_manager.gd"
 
 [display]
 window/size/viewport_width=1280
