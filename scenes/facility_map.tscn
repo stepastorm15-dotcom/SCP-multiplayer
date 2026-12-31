@@ -10,7 +10,11 @@ ambient_light_source = 3
 ambient_light_color = Color(0.58, 0.62, 0.7, 1)
 ambient_light_energy = 0.7
 
-[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]\nradius = 0.35\nheight = 1.8\n\n[node name="FacilityMap" type="Node3D"]
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.35
+height = 1.8
+
+[node name="FacilityMap" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("FacilityEnvironment")
