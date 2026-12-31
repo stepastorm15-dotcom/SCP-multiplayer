@@ -93,6 +93,8 @@ func _load_wallet_state() -> void:
 		coins = 0
 		play_seconds = 0.0
 		purchased_classes.clear()
+		owned_cosmetics = ["standard"]
+		equipped_cosmetic = "standard"
 		return
 	var key := str(current_slot)
 	coins = maxi(0, int(config.get_value("wallet", key, 0)))
