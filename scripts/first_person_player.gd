@@ -27,6 +27,8 @@ var player_class_id := "d_class"
 var camera_rest_position := Vector3.ZERO
 var camera_rest_rotation := Vector3.ZERO
 var interaction_tween: Tween
+var night_escort_active := false
+var night_escort_destination := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("players")
@@ -111,6 +113,13 @@ func collect_pickup(kind: String, item_key: String, level: int, bonus: int, labe
 	_refresh_inventory()
 	return "Получено: " + label_text
 
+func begin_night_escort(destination: Vector3) -> void:
+	if player_class_id != "d_class" and player_class_id != "rebel":
+		return
+	night_escort_destination = destination
+	night_escort_active = true
+	_show_status("Ночное ограничение: охрана сопровождает тебя обратно в блок D.")
+
 func _play_interaction_motion() -> void:
 	if is_instance_valid(interaction_tween):
 		interaction_tween.kill()
@@ -156,6 +165,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 func _physics_process(delta: float) -> void:
+	if night_escort_active:
+		var escort_offset := night_escort_destination - global_position
+		escort_offset.y = 0.0
+		if escort_offset.length() <= 0.8:
+			night_escort_active = false
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_show_status("Ты доставлен в блок D. Ограничение действует до 06:00.")
+		else:
+			var escort_direction := escort_offset.normalized()
+			velocity.x = escort_direction.x * move_speed * 0.72
+			velocity.z = escort_direction.z * move_speed * 0.72
+			look_at(global_position + escort_direction, Vector3.UP)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		return
 	var input_vector := Vector2.ZERO
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		input_vector.x -= 1.0
