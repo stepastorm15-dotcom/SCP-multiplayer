@@ -1,0 +1,48 @@
+extends Area3D
+class_name PickupItem
+
+@export_enum("access_card", "armor", "helmet", "weapon", "medkit") var item_type: String = "access_card"
+@export_range(0, 5) var access_level: int = 1
+@export var item_id: String = "item"
+@export var display_name: String = "Предмет"
+@export var health_bonus: int = 0
+
+var _taken := false
+
+func _ready() -> void:
+	monitoring = true
+	monitorable = true
+	var shape_node := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.9
+	shape_node.shape = shape
+	add_child(shape_node)
+	var visual := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.45, 0.45, 0.45)
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = _get_color()
+	material.metallic = 0.25
+	visual.material_override = material
+	add_child(visual)
+
+func _get_color() -> Color:
+	match item_type:
+		"access_card": return Color(0.2, 0.65, 0.95)
+		"armor": return Color(0.25, 0.35, 0.28)
+		"helmet": return Color(0.55, 0.58, 0.62)
+		"weapon": return Color(0.65, 0.25, 0.18)
+		"medkit": return Color(0.85, 0.85, 0.85)
+		_: return Color(0.8, 0.7, 0.25)
+
+func interact(player: Node) -> String:
+	if _taken:
+		return "Предмет уже подобран."
+	if player == null or not player.has_method("collect_pickup"):
+		return "Этот предмет нельзя подобрать."
+	var result: String = player.collect_pickup(item_type, item_id, access_level, health_bonus, display_name)
+	if result.begins_with("Получено"):
+		_taken = true
+		queue_free()
+	return result
