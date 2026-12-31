@@ -11,7 +11,17 @@ background_mode = 1
 background_color = Color(0.025, 0.032, 0.042, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.58, 0.62, 0.7, 1)
-ambient_light_energy = 0.7
+ambient_light_energy = 0.48
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.15
+ssil_enabled = true
+ssil_radius = 2.0
+ssil_intensity = 0.55
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.20, 0.24, 0.30, 1)
+fog_density = 0.006
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
@@ -36,8 +46,12 @@ script = ExtResource("5_clock")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.4, 0)
-light_energy = 0.35
+light_energy = 0.55
 shadow_enabled = true
+directional_shadow_mode = 2
+directional_shadow_max_distance = 55.0
+shadow_bias = 0.035
+shadow_normal_bias = 1.4
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-13, 1.1, 3)
