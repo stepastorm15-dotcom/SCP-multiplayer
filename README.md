@@ -27,6 +27,8 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Shop purchases for Head of Foundation (10,000 coins) and Head of Rebels (5,000 coins), with ownership saved per slot.
 - Purchased leader classes become selectable in the room browser.
 - Live coin balance shown in the first-person HUD.
+- Cosmetic uniform palettes: blue, forest and gold trim; ownership and equipped style persist per save slot.
+- Shop can equip owned cosmetic styles or purchase new ones; the selected style is applied to the player model when the facility loads.
 - Three independent save slots with rename and delete controls; deleting a slot also clears its local wallet and purchased-class unlocks.
 - Player inventory dictionary, access level, health, position, coins and class unlocks are included in local save data.
 
