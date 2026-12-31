@@ -19,6 +19,7 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Local NPC population spawns D-class, scientists, security and SWAT in their respective room zones.
 - NPCs have simple collision-aware wandering patrols and role-colored placeholder models.
 - D-block cell doors lock from 00:00 until 06:00; during the night routine, D-class players are automatically guided back toward the nearest cell while a security NPC follows as an escort.
+- Android touch controls: directional movement, swipe camera look, jump and interaction buttons.
 - Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
 - Shop and settings buttons are visible placeholders.
