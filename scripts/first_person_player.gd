@@ -33,6 +33,7 @@ var mobile_move := Vector2.ZERO
 var mobile_jump_pressed := false
 var mobile_controls_enabled := false
 var mobile_look_finger := -1
+var attack_cooldown := 0.0
 
 func _ready() -> void:
 	add_to_group("players")
@@ -138,6 +139,18 @@ func _build_mobile_controls() -> void:
 	interact_button.offset_bottom = -90.0
 	interact_button.pressed.connect(_interact)
 	hud.add_child(interact_button)
+	var attack_button := Button.new()
+	attack_button.text = "УДАР"
+	attack_button.anchor_left = 1.0
+	attack_button.anchor_top = 1.0
+	attack_button.anchor_right = 1.0
+	attack_button.anchor_bottom = 1.0
+	attack_button.offset_left = -122.0
+	attack_button.offset_top = -202.0
+	attack_button.offset_right = -10.0
+	attack_button.offset_bottom = -154.0
+	attack_button.pressed.connect(_attack)
+	hud.add_child(attack_button)
 
 func _set_mobile_direction(direction: Vector2, pressed: bool) -> void:
 	if pressed:
@@ -198,6 +211,26 @@ func _play_interaction_motion() -> void:
 	interaction_tween.tween_property(camera, "position", camera_rest_position, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	interaction_tween.parallel().tween_property(camera, "rotation:x", camera_rest_rotation.x, 0.16)
 
+func _attack() -> void:
+	if attack_cooldown > 0.0:
+		return
+	attack_cooldown = 0.55
+	_play_interaction_motion()
+	var origin := camera.global_position
+	var endpoint := origin + (-camera.global_transform.basis.z * 1.8)
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		_show_status("Удар не достиг цели.")
+		return
+	var target: Object = hit.get("collider")
+	if target != null and target.has_method("receive_hit"):
+		target.receive_hit(self, 20)
+		_show_status("Удар нанесён: 20 урона.")
+	else:
+		_show_status("Этот объект нельзя атаковать.")
+
 func _interact() -> void:
 	_play_interaction_motion()
 	var origin := camera.global_position
@@ -234,8 +267,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			look_enabled = not look_enabled
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if look_enabled else Input.MOUSE_MODE_VISIBLE
-		elif event.keycode == KEY_E:
+			elif event.keycode == KEY_E:
 			_interact()
+		elif event.keycode == KEY_F:
+			_attack()
 	elif event is InputEventMouseButton and event.pressed:
 		look_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -245,6 +280,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 func _physics_process(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	if night_escort_active:
 		var escort_offset := night_escort_destination - global_position
 		escort_offset.y = 0.0
