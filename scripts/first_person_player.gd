@@ -267,7 +267,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			look_enabled = not look_enabled
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if look_enabled else Input.MOUSE_MODE_VISIBLE
-			elif event.keycode == KEY_E:
+		elif event.keycode == KEY_E:
 			_interact()
 		elif event.keycode == KEY_F:
 			_attack()
