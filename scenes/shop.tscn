@@ -84,6 +84,26 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Золотая отделка — 600 монет"
 
+[node name="AccessoryTitle" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "АКСЕССУАРЫ"
+horizontal_alignment = 1
+
+[node name="RadioPackButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Радиорюкзак — 350 монет"
+
+[node name="VisorButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Визор — 500 монет"
+
+[node name="BadgeButton" type="Button" parent="Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Знак Фонда — 750 монет"
+
 [node name="StatusLabel" type="Label" parent="Center/Panel/Content"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
@@ -101,4 +121,7 @@ text = "Назад"
 [connection signal="pressed" from="Center/Panel/Content/BlueUniformButton" to="." method="_on_blue_pressed"]
 [connection signal="pressed" from="Center/Panel/Content/ForestUniformButton" to="." method="_on_forest_pressed"]
 [connection signal="pressed" from="Center/Panel/Content/GoldTrimButton" to="." method="_on_gold_pressed"]
+[connection signal="pressed" from="Center/Panel/Content/RadioPackButton" to="." method="_on_radio_pressed"]
+[connection signal="pressed" from="Center/Panel/Content/VisorButton" to="." method="_on_visor_pressed"]
+[connection signal="pressed" from="Center/Panel/Content/BadgeButton" to="." method="_on_badge_pressed"]
 [connection signal="pressed" from="Center/Panel/Content/BackButton" to="." method="_on_back_pressed"]
