@@ -103,6 +103,8 @@ func _add_access_door(pos: Vector3, level: int, label_text: String, size: Vector
 	door.set("required_access_level", level)
 	door.set("door_label", label_text)
 	door.set("door_size", size)
+	if label_text.begins_with("D CELL"):
+		door.add_to_group("d_class_cell_doors")
 	add_child(door)
 
 
