@@ -24,6 +24,9 @@ var inventory_label: Label
 var current_health := 100
 var armor_bonus := 0
 var player_class_id := "d_class"
+var camera_rest_position := Vector3.ZERO
+var camera_rest_rotation := Vector3.ZERO
+var interaction_tween: Tween
 
 func _ready() -> void:
 	add_to_group("players")
@@ -37,6 +40,8 @@ func _ready() -> void:
 	appearance.role_id = starting_class
 	add_child(appearance)
 	position = SPAWN_POINTS[starting_class]
+	camera_rest_position = camera.position
+	camera_rest_rotation = camera.rotation
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	inventory = PlayerInventory.new()
 	add_child(inventory)
@@ -106,7 +111,19 @@ func collect_pickup(kind: String, item_key: String, level: int, bonus: int, labe
 	_refresh_inventory()
 	return "Получено: " + label_text
 
+func _play_interaction_motion() -> void:
+	if is_instance_valid(interaction_tween):
+		interaction_tween.kill()
+	camera.position = camera_rest_position
+	camera.rotation = camera_rest_rotation
+	interaction_tween = create_tween()
+	interaction_tween.tween_property(camera, "position", camera_rest_position + Vector3(0.0, -0.09, -0.13), 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	interaction_tween.parallel().tween_property(camera, "rotation:x", camera_rest_rotation.x + deg_to_rad(5.0), 0.11)
+	interaction_tween.tween_property(camera, "position", camera_rest_position, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	interaction_tween.parallel().tween_property(camera, "rotation:x", camera_rest_rotation.x, 0.16)
+
 func _interact() -> void:
+	_play_interaction_motion()
 	var origin := camera.global_position
 	var endpoint := origin + (-camera.global_transform.basis.z * 3.2)
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
