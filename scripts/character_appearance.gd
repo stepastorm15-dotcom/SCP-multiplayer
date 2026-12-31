@@ -40,13 +40,12 @@ func build(role: String) -> void:
 			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
 			if role_id == "swat":
 				_box(Vector3(0, 0.62, -0.22), Vector3(0.35, 0.09, 0.035), glass)
-			if role_id == "foundation_head":
-				_box(Vector3(0, 0.76, -0.23), Vector3(0.28, 0.06, 0.04), trim)
 		"scientist":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), white)
 		"foundation_head":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), dark)
 			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
+			_box(Vector3(0, 0.76, -0.23), Vector3(0.28, 0.06, 0.04), trim)
 		"rebel_head":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.245, 0.15, 0.235), dark)
 			_box(Vector3(0, 0.70, -0.19), Vector3(0.34, 0.12, 0.13), dark)
@@ -100,11 +99,14 @@ func build(role: String) -> void:
 	elif role_id == "foundation_head":
 		_box(Vector3(0, -0.01, -0.19), Vector3(0.24, 0.56, 0.045), white)
 		_box(Vector3(0, 0.10, -0.22), Vector3(0.055, 0.30, 0.025), dark)
+		for button_y in [0.13, 0.02, -0.09]:
+			_sphere(Vector3(0.035, button_y, -0.245), Vector3(0.014, 0.014, 0.01), metal)
 		_box(Vector3(-0.15, 0.13, -0.22), Vector3(0.12, 0.34, 0.025), cloth)
 		_box(Vector3(0.15, 0.13, -0.22), Vector3(0.12, 0.34, 0.025), cloth)
 		_box(Vector3(-0.23, 0.18, -0.20), Vector3(0.10, 0.11, 0.025), trim)
 	elif role_id == "rebel_head":
 		_box(Vector3(0, -0.30, -0.17), Vector3(0.46, 0.10, 0.08), dark)
+		_box(Vector3(0, -0.23, -0.22), Vector3(0.16, 0.10, 0.035), trim)
 		_box(Vector3(0.0, 0.34, -0.12), Vector3(0.50, 0.15, 0.12), dark)
 		_box(Vector3(0.24, 0.03, -0.18), Vector3(0.06, 0.35, 0.04), trim)
 		_box(Vector3(-0.22, 0.17, -0.20), Vector3(0.12, 0.12, 0.04), trim)
