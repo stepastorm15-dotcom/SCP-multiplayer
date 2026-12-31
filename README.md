@@ -9,6 +9,9 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Room selection UI with public, join-by-code and create-room controls (local prototype only).
 - Generated six-character local room code saved to `user://last_room.cfg`.
 - First 3D test facility blockout with a first-person keyboard/mouse controller.
+- Expanded modular facility greybox with D block, laboratory, security room, SWAT room and central corridors.
+- Facility room signs and collision-enabled floor/wall geometry.
+- Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
 - Shop and settings buttons are visible placeholders.
 
