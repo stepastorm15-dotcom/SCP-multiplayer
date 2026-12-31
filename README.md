@@ -5,9 +5,12 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 ## Current milestone
 
 - Initial Godot project configuration.
-- First main menu scene.
-- Play, Shop, Settings and Exit buttons.
-- Menu status feedback for unfinished sections.
+- Main menu with navigation to room selection.
+- Room selection UI with public, join-by-code and create-room controls (local prototype only).
+- Generated six-character local room code saved to `user://last_room.cfg`.
+- First 3D test facility blockout with a first-person keyboard/mouse controller.
+- Local test launch from the room selection screen.
+- Shop and settings buttons are visible placeholders.
 
 ## Open in Godot
 
