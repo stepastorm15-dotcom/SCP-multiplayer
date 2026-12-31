@@ -41,6 +41,12 @@ func _on_join_pressed() -> void:
 		return
 	status_label.text = "Код проверен по формату. Поиск комнаты по сети пока не подключён."
 
+func _on_continue_save_pressed() -> void:
+	if not FileAccess.file_exists("user://scp_multiplayer_save.json"):
+		status_label.text = "Сохранение пока не найдено. Сначала начни локальную игру."
+		return
+	get_tree().change_scene_to_file("res://scenes/facility_map.tscn")
+
 func _on_start_test_pressed() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "class_id", selected_class)
