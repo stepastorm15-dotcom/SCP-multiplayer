@@ -9,7 +9,7 @@ func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/room_browser.tscn")
 
 func _on_shop_pressed() -> void:
-	status_label.text = "Магазин будет добавлен на следующем этапе разработки."
+	get_tree().change_scene_to_file("res://scenes/shop.tscn")
 
 func _on_settings_pressed() -> void:
 	status_label.text = "Настройки управления и графики будут добавлены позже."
