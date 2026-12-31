@@ -7,6 +7,10 @@ var materials: Dictionary = {}
 var animated_arms: Array[MeshInstance3D] = []
 var animated_legs: Array[MeshInstance3D] = []
 var animation_clock := 0.0
+var torso_mesh: MeshInstance3D
+var head_mesh: MeshInstance3D
+var previous_yaw := 0.0
+var turn_velocity := 0.0
 
 func _ready() -> void:
 	build(role_id)
@@ -26,8 +30,8 @@ func build(role: String) -> void:
 	var white := _mat(Color(0.82, 0.86, 0.9))
 	var rubber := _mat(Color(0.025, 0.03, 0.04))
 	var glass := _mat(Color(0.12, 0.32, 0.42), 0.45)
-	var torso := _capsule(0.29, 0.72, Vector3(0, -0.02, 0), cloth)
-	var head := _sphere(Vector3(0, 0.57, 0), Vector3(0.23, 0.27, 0.22), skin)
+	torso_mesh = _capsule(0.29, 0.72, Vector3(0, -0.02, 0), cloth)
+	head_mesh = _sphere(Vector3(0, 0.57, 0), Vector3(0.23, 0.27, 0.22), skin)
 	_capsule(0.105, 0.2, Vector3(0, 0.34, 0), skin)
 	# Hair / helmet / cap
 	match role_id:
@@ -107,11 +111,19 @@ func build(role: String) -> void:
 func _process(delta: float) -> void:
 	var speed_ratio := 0.0
 	var actor := get_parent()
+	var moving_backwards := false
 	if actor is CharacterBody3D:
-		var horizontal_speed := Vector2(actor.velocity.x, actor.velocity.z).length()
-		speed_ratio = clampf(horizontal_speed / 3.5, 0.0, 1.0)
+		var horizontal_velocity := Vector2(actor.velocity.x, actor.velocity.z)
+		speed_ratio = clampf(horizontal_velocity.length() / 3.5, 0.0, 1.0)
+		if horizontal_velocity.length() > 0.15:
+			var facing := -actor.global_transform.basis.z
+			moving_backwards = facing.dot(Vector3(actor.velocity.x, 0.0, actor.velocity.z)) < 0.0
+		var yaw_delta := wrapf(actor.rotation.y - previous_yaw, -PI, PI)
+		turn_velocity = lerpf(turn_velocity, clampf(yaw_delta / maxf(delta, 0.001), -3.0, 3.0), minf(delta * 8.0, 1.0))
+		previous_yaw = actor.rotation.y
 	animation_clock += delta * (8.0 if speed_ratio > 0.05 else 2.0)
-	var swing := sin(animation_clock) * 0.48 * speed_ratio
+	var direction := -1.0 if moving_backwards else 1.0
+	var swing := sin(animation_clock) * 0.48 * speed_ratio * direction
 	for index in range(animated_arms.size()):
 		var side := -1.0 if index == 0 else 1.0
 		animated_arms[index].rotation.x = swing * side
@@ -121,6 +133,12 @@ func _process(delta: float) -> void:
 	var idle_sway := sin(animation_clock) * 0.025 * (1.0 - speed_ratio)
 	for arm in animated_arms:
 		arm.rotation.z = idle_sway
+	# Subtle bounce, torso lean and head counter-rotation make movement and turns feel less mechanical.
+	position.y = absf(sin(animation_clock * 2.0)) * 0.045 * speed_ratio
+	if torso_mesh:
+		torso_mesh.rotation.z = clampf(-turn_velocity * 0.035, -0.12, 0.12) + sin(animation_clock) * 0.018 * speed_ratio
+	if head_mesh:
+		head_mesh.rotation.y = clampf(-turn_velocity * 0.025, -0.1, 0.1)
 
 func _uniform_color() -> Color:
 	match role_id:
