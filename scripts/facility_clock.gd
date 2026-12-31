@@ -25,8 +25,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var seconds_per_hour := DAY_HOUR_SECONDS if _is_daytime() else NIGHT_HOUR_SECONDS
 	_minute_progress += delta * 60.0 / seconds_per_hour
-	while _minute_progress >= 60.0:
-		_minute_progress -= 60.0
+	while _minute_progress >= 1.0:
+		_minute_progress -= 1.0
 		minute += 1
 		if minute >= 60:
 			minute = 0
