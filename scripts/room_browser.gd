@@ -4,6 +4,7 @@ extends Control
 @onready var code_input: LineEdit = $Center/Margin/Panel/Content/CodeInput
 @onready var code_display: Label = $Center/Margin/Panel/Content/CodeDisplay
 @onready var class_option: OptionButton = $Center/Margin/Panel/Content/ClassOption
+@onready var save_slot_option: OptionButton = $Center/Margin/Panel/Content/SaveSlotOption
 
 const CLASS_IDS := ["d_class", "scientist", "security", "swat"]
 const CLASS_NAMES := ["D-класс", "Учёный", "Охрана", "Спецназ"]
@@ -19,11 +20,27 @@ func _ready() -> void:
 		class_option.add_item(CLASS_NAMES[index], index)
 	class_option.select(0)
 	_on_class_selected(0)
+	save_slot_option.clear()
+	for slot in range(1, 4):
+		save_slot_option.add_item("Слот %d" % slot, slot)
+	var active_slot: int = LocalSaveManager.current_slot
+	save_slot_option.select(active_slot - 1)
+	_update_save_slot_status()
 
 func _on_class_selected(index: int) -> void:
 	if index >= 0 and index < CLASS_IDS.size():
 		selected_class = CLASS_IDS[index]
 		status_label.text = "Выбран класс: " + CLASS_NAMES[index] + ". Запусти локальный тест для начала игры."
+
+func _on_save_slot_selected(index: int) -> void:
+	var slot := index + 1
+	LocalSaveManager.select_slot(slot)
+	_update_save_slot_status()
+
+func _update_save_slot_status() -> void:
+	var slot := save_slot_option.selected + 1
+	var state := "есть сохранение" if LocalSaveManager.has_save(slot) else "пустой"
+	status_label.text = "Слот %d: %s." % [slot, state]
 
 func _on_public_pressed() -> void:
 	status_label.text = "Публичный онлайн-поиск пока недоступен. Можно запустить локальный тест ниже."
@@ -42,12 +59,15 @@ func _on_join_pressed() -> void:
 	status_label.text = "Код проверен по формату. Поиск комнаты по сети пока не подключён."
 
 func _on_continue_save_pressed() -> void:
-	if not FileAccess.file_exists("user://scp_multiplayer_save.json"):
-		status_label.text = "Сохранение пока не найдено. Сначала начни локальную игру."
+	var slot := save_slot_option.selected + 1
+	LocalSaveManager.select_slot(slot)
+	if not LocalSaveManager.has_save(slot):
+		status_label.text = "В слоте %d пока нет сохранения. Начни новую игру в этом слоте." % slot
 		return
 	get_tree().change_scene_to_file("res://scenes/facility_map.tscn")
 
 func _on_start_test_pressed() -> void:
+	LocalSaveManager.select_slot(save_slot_option.selected + 1)
 	var config := ConfigFile.new()
 	config.set_value("player", "class_id", selected_class)
 	var save_error := config.save("user://player_profile.cfg")
