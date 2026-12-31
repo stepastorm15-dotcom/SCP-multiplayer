@@ -13,6 +13,7 @@ var active := true
 var alert_label: Label3D
 var body_mesh: MeshInstance3D
 var initial_position := Vector3.ZERO
+var contact_cooldown := 0.0
 
 func _ready() -> void:
 	initial_position = global_position
@@ -70,6 +71,7 @@ func _build_label() -> void:
 	add_child(alert_label)
 
 func _process(delta: float) -> void:
+	contact_cooldown = maxf(0.0, contact_cooldown - delta)
 	if not active:
 		return
 	if not is_instance_valid(target):
@@ -134,14 +136,22 @@ func _move_toward_target(delta: float, speed: float) -> void:
 	destination.y = global_position.y
 	var offset := destination - global_position
 	if offset.length() > 0.05:
+		var start := global_position + Vector3.UP * 0.9
+		var finish := destination + Vector3.UP * 0.9
+		var query := PhysicsRayQueryParameters3D.create(start, finish)
+		query.exclude = [target]
+		var obstruction := get_world_3d().direct_space_state.intersect_ray(query)
+		if not obstruction.is_empty():
+			return
 		var step := offset.normalized() * speed * delta
 		global_position += Vector3(step.x, 0.0, step.z)
 		look_at(Vector3(destination.x, global_position.y, destination.z), Vector3.UP)
 
 func _try_contact() -> void:
+	if contact_cooldown > 0.0:
+		return
 	if global_position.distance_to(target.global_position) <= attack_range and target.has_method("receive_scp_contact"):
-		active = false
+		contact_cooldown = 4.0
 		target.receive_scp_contact(scp_id)
 		gaze_seconds = 0.0
 		global_position = initial_position
-		active = true
