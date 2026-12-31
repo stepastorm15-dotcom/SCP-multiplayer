@@ -46,6 +46,7 @@ func _ready() -> void:
 	var appearance_script = load("res://scripts/character_appearance.gd")
 	var appearance = appearance_script.new()
 	appearance.role_id = starting_class
+	appearance.cosmetic_style = LocalSaveManager.equipped_cosmetic
 	add_child(appearance)
 	position = SPAWN_POINTS[starting_class]
 	camera_rest_position = camera.position
