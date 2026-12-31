@@ -3,22 +3,45 @@ extends CharacterBody3D
 @export var move_speed := 5.0
 @export var mouse_sensitivity := 0.002
 @export var gravity := 18.0
-@export_range(0, 5) var access_level: int = 0
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 
 var look_enabled := true
+var inventory: PlayerInventory
 var status_label: Label
+var inventory_label: Label
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	status_label = Label.new()
-	status_label.text = "E — взаимодействовать"
-	status_label.position = Vector2(18, 18)
-	status_label.add_theme_font_size_override("font_size", 18)
+	inventory = PlayerInventory.new()
+	add_child(inventory)
+	inventory.set_access_level(0)
+	inventory.item_message.connect(_show_status)
+	_build_hud()
+
+func _build_hud() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
+	status_label = Label.new()
+	status_label.position = Vector2(18, 18)
+	status_label.add_theme_font_size_override("font_size", 18)
 	hud.add_child(status_label)
+	inventory_label = Label.new()
+	inventory_label.position = Vector2(18, 48)
+	inventory_label.add_theme_font_size_override("font_size", 16)
+	hud.add_child(inventory_label)
+	_refresh_inventory()
+
+func _show_status(message: String) -> void:
+	status_label.text = message
+
+func _refresh_inventory() -> void:
+	if inventory_label != null:
+		inventory_label.text = "Инвентарь: " + inventory.get_access_name()
+
+func give_access_card(level: int) -> void:
+	inventory.set_access_level(level)
+	_refresh_inventory()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -42,13 +65,13 @@ func _interact() -> void:
 	query.exclude = [self]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
-		status_label.text = "Рядом нет объекта для взаимодействия."
+		_show_status("Рядом нет объекта для взаимодействия.")
 		return
 	var target: Object = hit.get("collider")
 	if target != null and target.has_method("interact"):
-		status_label.text = target.interact(access_level)
+		_show_status(target.interact(inventory.access_level))
 	else:
-		status_label.text = "Этот объект нельзя открыть."
+		_show_status("Этот объект нельзя открыть.")
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
