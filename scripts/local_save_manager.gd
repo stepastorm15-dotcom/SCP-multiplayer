@@ -13,6 +13,15 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(SLOT_CONFIG_PATH) == OK:
 		current_slot = clampi(int(config.get_value("save", "selected_slot", 1)), 1, SLOT_COUNT)
+	var legacy_path := "user://scp_multiplayer_save.json"
+	if not has_save(1) and FileAccess.file_exists(legacy_path):
+		var legacy := FileAccess.open(legacy_path, FileAccess.READ)
+		if legacy != null:
+			var migrated := FileAccess.open(_slot_path(1), FileAccess.WRITE)
+			if migrated != null:
+				migrated.store_string(legacy.get_as_text())
+				migrated.close()
+			legacy.close()
 
 func select_slot(slot: int) -> void:
 	current_slot = clampi(slot, 1, SLOT_COUNT)
