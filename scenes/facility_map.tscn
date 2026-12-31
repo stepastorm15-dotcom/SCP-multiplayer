@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility_map.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/first_person_player.gd" id="2_player"]
@@ -10,7 +10,7 @@ ambient_light_source = 3
 ambient_light_color = Color(0.58, 0.62, 0.7, 1)
 ambient_light_energy = 0.7
 
-[node name="FacilityMap" type="Node3D"]
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]\nradius = 0.35\nheight = 1.8\n\n[node name="FacilityMap" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("FacilityEnvironment")
@@ -28,7 +28,7 @@ position = Vector3(-13, 1.1, 3)
 script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-shape = CapsuleShape3D.new()
+shape = SubResource("PlayerCapsule")
 
 [node name="Head" type="Node3D" parent="Player"]
 position = Vector3(0, 0.65, 0)
