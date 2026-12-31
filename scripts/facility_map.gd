@@ -20,6 +20,7 @@ func _ready() -> void:
 	_build_corridor(Vector3(5, 0, -2.5), Vector2(4, 9), "")
 	_build_corridor(Vector3(5, 0, 2.5), Vector2(4, 9), "")
 	_build_access_doors()
+	_build_d_class_cells()
 
 func _make_materials() -> void:
 	wall_material = StandardMaterial3D.new()
@@ -103,3 +104,26 @@ func _add_access_door(pos: Vector3, level: int, label_text: String) -> void:
 	door.set("door_label", label_text)
 	add_child(door)
 
+
+
+## Three individual D-class cells with heavy access-controlled doors.
+func _build_d_class_cells() -> void:
+	var cell_back_x := -19.0
+	var cell_width := 2.35
+	var cell_centers := [-4.5, 0.0, 4.5]
+	for index in range(cell_centers.size()):
+		var z := float(cell_centers[index])
+		_add_wall(Vector3(cell_back_x, 1.35, z), Vector3(0.22, 2.7, cell_width))
+		_add_wall(Vector3(-17.9, 1.35, z - cell_width / 2.0), Vector3(2.2, 2.7, 0.22))
+		_add_wall(Vector3(-17.9, 1.35, z + cell_width / 2.0), Vector3(2.2, 2.7, 0.22))
+		_add_access_door(Vector3(-16.8, 1.35, z), 3, "D CELL %02d" % (index + 1))
+		var door := get_child(get_child_count() - 1) as AccessDoor
+		if door != null:
+			door.door_size = Vector3(0.22, 2.7, cell_width - 0.12)
+		var cell_sign := Label3D.new()
+		cell_sign.position = Vector3(-17.0, 2.55, z)
+		cell_sign.text = "D-%03d" % (100 + index + 1)
+		cell_sign.font_size = 30
+		cell_sign.pixel_size = 0.01
+		cell_sign.modulate = Color(0.9, 0.82, 0.62)
+		add_child(cell_sign)
