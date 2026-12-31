@@ -1,7 +1,7 @@
 extends StaticBody3D
 class_name AccessDoor
 
-@export var required_access_level: int = 1
+@export_range(0, 5) var required_access_level: int = 1
 @export var door_label: String = "SECURITY DOOR"
 @export var open_angle_degrees: float = 95.0
 
@@ -30,9 +30,10 @@ func _ready() -> void:
 
 func interact(access_level: int) -> String:
 	if access_level < required_access_level:
-		return "Нужна карта доступа уровня %d." % required_access_level
+		return "Доступ запрещён: " + door_label + ". Требуется уровень %d." % required_access_level
 	is_open = not is_open
+	_collision.set_deferred("disabled", is_open)
 	var target := _closed_rotation + (deg_to_rad(open_angle_degrees) if is_open else 0.0)
 	var tween := create_tween()
 	tween.tween_property(self, "rotation:y", target, 0.45)
-	return "Дверь открыта." if is_open else "Дверь закрыта."
+	return "Дверь открыта: " + door_label if is_open else "Дверь закрыта: " + door_label
