@@ -3,10 +3,10 @@ extends Control
 @onready var status_label: Label = $CenterContainer/Panel/Margin/VBox/StatusLabel
 
 func _ready() -> void:
-	status_label.text = "Локальный прототип готов. Сетевые комнаты появятся на следующем этапе."
+	status_label.text = "Локальный прототип готов. Выбери действие."
 
 func _on_play_pressed() -> void:
-	status_label.text = "Выбери режим игры: публичная комната, вход по коду или создание комнаты."
+	get_tree().change_scene_to_file("res://scenes/room_browser.tscn")
 
 func _on_shop_pressed() -> void:
 	status_label.text = "Магазин будет добавлен на следующем этапе разработки."
