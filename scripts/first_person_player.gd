@@ -29,6 +29,10 @@ var camera_rest_rotation := Vector3.ZERO
 var interaction_tween: Tween
 var night_escort_active := false
 var night_escort_destination := Vector3.ZERO
+var mobile_move := Vector2.ZERO
+var mobile_jump_pressed := false
+var mobile_controls_enabled := false
+var mobile_look_finger := -1
 
 func _ready() -> void:
 	add_to_group("players")
@@ -50,6 +54,7 @@ func _ready() -> void:
 	inventory.item_message.connect(_show_status)
 	apply_class(starting_class)
 	_build_hud()
+	_build_mobile_controls()
 
 func apply_class(class_id: String) -> void:
 	var data: Dictionary = CLASS_DATA.get_data(class_id)
@@ -78,6 +83,68 @@ func _build_hud() -> void:
 	hud.add_child(inventory_label)
 	_refresh_inventory()
 	_show_status("Класс: " + CLASS_DATA.get_title(player_class_id))
+
+func _build_mobile_controls() -> void:
+	mobile_controls_enabled = OS.has_feature("mobile")
+	if not mobile_controls_enabled:
+		return
+	var hud := CanvasLayer.new()
+	hud.name = "MobileControls"
+	add_child(hud)
+	var directions := [
+		{"text": "↑", "pos": Vector2(112, -174), "value": Vector2(0, 1)},
+		{"text": "↓", "pos": Vector2(112, -70), "value": Vector2(0, -1)},
+		{"text": "←", "pos": Vector2(60, -122), "value": Vector2(-1, 0)},
+		{"text": "→", "pos": Vector2(164, -122), "value": Vector2(1, 0)}
+	]
+	for entry in directions:
+		var button := Button.new()
+		button.text = entry.text
+		button.custom_minimum_size = Vector2(48, 48)
+		button.anchor_left = 0.0
+		button.anchor_top = 1.0
+		button.anchor_right = 0.0
+		button.anchor_bottom = 1.0
+		button.offset_left = entry.pos.x
+		button.offset_top = entry.pos.y
+		button.offset_right = entry.pos.x + 48.0
+		button.offset_bottom = entry.pos.y + 48.0
+		button.modulate = Color(0.82, 0.88, 0.96, 0.82)
+		button.button_down.connect(_set_mobile_direction.bind(entry.value, true))
+		button.button_up.connect(_set_mobile_direction.bind(entry.value, false))
+		hud.add_child(button)
+	var jump_button := Button.new()
+	jump_button.text = "ПРЫЖОК"
+	jump_button.anchor_left = 1.0
+	jump_button.anchor_top = 1.0
+	jump_button.anchor_right = 1.0
+	jump_button.anchor_bottom = 1.0
+	jump_button.offset_left = -202.0
+	jump_button.offset_top = -76.0
+	jump_button.offset_right = -110.0
+	jump_button.offset_bottom = -28.0
+	jump_button.button_down.connect(func(): mobile_jump_pressed = true)
+	jump_button.button_up.connect(func(): mobile_jump_pressed = false)
+	hud.add_child(jump_button)
+	var interact_button := Button.new()
+	interact_button.text = "ИСПОЛЬЗОВАТЬ"
+	interact_button.anchor_left = 1.0
+	interact_button.anchor_top = 1.0
+	interact_button.anchor_right = 1.0
+	interact_button.anchor_bottom = 1.0
+	interact_button.offset_left = -122.0
+	interact_button.offset_top = -138.0
+	interact_button.offset_right = -10.0
+	interact_button.offset_bottom = -90.0
+	interact_button.pressed.connect(_interact)
+	hud.add_child(interact_button)
+
+func _set_mobile_direction(direction: Vector2, pressed: bool) -> void:
+	if pressed:
+		mobile_move += direction
+	else:
+		mobile_move -= direction
+	mobile_move = mobile_move.clamp(Vector2(-1, -1), Vector2(1, 1))
 
 func _show_status(message: String) -> void:
 	if status_label != null:
@@ -149,6 +216,19 @@ func _interact() -> void:
 	else:
 		_show_status("Этот объект нельзя использовать.")
 
+func _input(event: InputEvent) -> void:
+	if not mobile_controls_enabled:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.42 and event.position.y < get_viewport().get_visible_rect().size.y - 150.0:
+			mobile_look_finger = event.index
+		elif not event.pressed and event.index == mobile_look_finger:
+			mobile_look_finger = -1
+	elif event is InputEventScreenDrag and event.index == mobile_look_finger:
+		rotate_y(-event.relative.x * mouse_sensitivity * 1.8)
+		head.rotate_x(-event.relative.y * mouse_sensitivity * 1.8)
+		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
@@ -184,7 +264,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = 0.0
 		move_and_slide()
 		return
-	var input_vector := Vector2.ZERO
+	var input_vector := mobile_move
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		input_vector.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
@@ -198,6 +278,6 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * move_speed
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	elif Input.is_key_pressed(KEY_SPACE):
+	elif Input.is_key_pressed(KEY_SPACE) or mobile_jump_pressed:
 		velocity.y = 5.0
 	move_and_slide()
