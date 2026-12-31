@@ -32,6 +32,27 @@ func select_slot(slot: int) -> void:
 func has_save(slot: int) -> bool:
 	return FileAccess.file_exists(_slot_path(slot))
 
+func get_slot_name(slot: int) -> String:
+	var config := ConfigFile.new()
+	if config.load(SLOT_CONFIG_PATH) == OK:
+		return str(config.get_value("names", str(clampi(slot, 1, SLOT_COUNT)), "Слот %d" % slot))
+	return "Слот %d" % slot
+
+func rename_slot(slot: int, new_name: String) -> bool:
+	var clean_name := new_name.strip_edges()
+	if clean_name.is_empty():
+		return false
+	var config := ConfigFile.new()
+	config.load(SLOT_CONFIG_PATH)
+	config.set_value("names", str(clampi(slot, 1, SLOT_COUNT)), clean_name.substr(0, 24))
+	return config.save(SLOT_CONFIG_PATH) == OK
+
+func delete_slot(slot: int) -> bool:
+	var path := _slot_path(slot)
+	if not FileAccess.file_exists(path):
+		return true
+	return DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+
 func _slot_path(slot: int) -> String:
 	return "user://scp_multiplayer_slot_%d.json" % clampi(slot, 1, SLOT_COUNT)
 
