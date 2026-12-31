@@ -104,10 +104,26 @@ func rename_slot(slot: int, new_name: String) -> bool:
 	return config.save(SLOT_CONFIG_PATH) == OK
 
 func delete_slot(slot: int) -> bool:
-	var path := _slot_path(slot)
-	if not FileAccess.file_exists(path):
-		return true
-	return DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+	var safe_slot := clampi(slot, 1, SLOT_COUNT)
+	var path := _slot_path(safe_slot)
+	if FileAccess.file_exists(path):
+		var remove_error := DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		if remove_error != OK:
+			return false
+	var config := ConfigFile.new()
+	config.load(SLOT_CONFIG_PATH)
+	var key := str(safe_slot)
+	config.erase_section_key("wallet", key)
+	config.erase_section_key("play_seconds", key)
+	config.erase_section_key("owned_classes", key)
+	if config.save(SLOT_CONFIG_PATH) != OK:
+		return false
+	if safe_slot == current_slot:
+		coins = 0
+		play_seconds = 0.0
+		purchased_classes.clear()
+		wallet_changed.emit(coins)
+	return true
 
 func _slot_path(slot: int) -> String:
 	return "user://scp_multiplayer_slot_%d.json" % clampi(slot, 1, SLOT_COUNT)
@@ -116,7 +132,7 @@ func _process(delta: float) -> void:
 	_autosave_timer += delta
 	if _autosave_timer < AUTOSAVE_INTERVAL:
 		return
-	_autosave_timer = 0.0
+	_autosave_timer -= AUTOSAVE_INTERVAL
 	var players := get_tree().get_nodes_in_group("players")
 	if players.is_empty():
 		return
