@@ -11,6 +11,9 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - First 3D test facility blockout with a first-person keyboard/mouse controller.
 - Expanded modular facility greybox with D block, laboratory, security room, SWAT room and central corridors.
 - Facility room signs and collision-enabled floor/wall geometry.
+- Data-driven local player classes: D-class, scientist, security, SWAT, rebel and two leader roles.
+- Class-specific starting access, health and inventory items.
+- Picking up a weapon as D-class changes the player into a rebel in the local prototype.
 - Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
 - Shop and settings buttons are visible placeholders.
