@@ -59,7 +59,18 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 			if child.has_method("show_dialogue") and str(child.get("role_id")) == "d_class":
 				child.show_dialogue("Утро. Ночное ограничение снято.", 3.0)
 		return
-	var d_class_count := 0
+	for player in get_tree().get_nodes_in_group("players"):
+		if not player is Node3D:
+			continue
+		if str(player.get("player_class_id")) == "d_class" or str(player.get("player_class_id")) == "rebel":
+			var cell_z_values := [-4.5, 0.0, 4.5]
+			var nearest_z: float = cell_z_values[0]
+			for cell_z in cell_z_values:
+				if absf(player.global_position.z - float(cell_z)) < absf(player.global_position.z - nearest_z):
+					nearest_z = float(cell_z)
+			if player.has_method("begin_night_escort"):
+				player.begin_night_escort(Vector3(-18.0, player.global_position.y, nearest_z))
+		var d_class_count := 0
 	for child in get_children():
 		if not child.has_method("show_dialogue"):
 			continue
@@ -71,4 +82,5 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 			child.show_dialogue("Ночное ограничение активировано. Проверяю блок D.", 4.0)
 	for child in get_children():
 		if child.has_method("show_dialogue") and str(child.get("role_id")) == "security":
-			child.respond_to_alert(Vector3(-13.0, 0.9, 0.0))
+			child.show_dialogue("Сопровождаю персонал D-класса в камеры.", 4.0)
+			child.respond_to_alert(Vector3(-16.0, 0.9, 0.0))
