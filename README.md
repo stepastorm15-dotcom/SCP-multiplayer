@@ -22,7 +22,13 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Android touch controls: directional movement, swipe camera look, jump and interaction buttons.
 - Room browser's local test button launches the expanded facility map.
 - Local test launch from the room selection screen.
-- Shop and settings buttons are visible placeholders.
+- Local shop scene with a persistent per-save-slot coin wallet.
+- Earn 10 coins for every full minute spent in an active local game.
+- Shop purchases for Head of Foundation (10,000 coins) and Head of Rebels (5,000 coins), with ownership saved per slot.
+- Purchased leader classes become selectable in the room browser.
+- Live coin balance shown in the first-person HUD.
+- Three independent save slots with rename and delete controls; deleting a slot also clears its local wallet and purchased-class unlocks.
+- Player inventory dictionary, access level, health, position, coins and class unlocks are included in local save data.
 
 ## Open in Godot
 
@@ -37,7 +43,7 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 2. Facility blockout and first-person controller.
 3. Player classes, inventory and access cards.
 4. NPC behaviours and SCP encounters.
-5. Saving, shop and progression.
+5. More shop items, character customization and progression.
 6. Android/Windows export configuration.
 7. Firebase authentication and online multiplayer (last).
 
