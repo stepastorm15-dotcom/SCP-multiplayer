@@ -14,6 +14,8 @@ var play_seconds := 0.0
 var purchased_classes: Array[String] = []
 var owned_cosmetics: Array[String] = ["standard"]
 var equipped_cosmetic := "standard"
+var owned_accessories: Array[String] = ["none"]
+var equipped_accessory := "none"
 var _autosave_timer := 0.0
 var _loaded_player_ids: Dictionary = {}
 
@@ -38,6 +40,33 @@ func select_slot(slot: int) -> void:
 	config.set_value("save", "selected_slot", current_slot)
 	config.save(SLOT_CONFIG_PATH)
 	_load_wallet_state()
+
+func get_accessory_price(accessory_id: String) -> int:
+	match accessory_id:
+		"radio_pack": return 350
+		"visor": return 500
+		"foundation_badge": return 750
+	return -1
+
+func owns_accessory(accessory_id: String) -> bool:
+	return accessory_id in owned_accessories
+
+func purchase_accessory(accessory_id: String) -> bool:
+	var price := get_accessory_price(accessory_id)
+	if price < 0 or owns_accessory(accessory_id) or coins < price:
+		return false
+	coins -= price
+	owned_accessories.append(accessory_id)
+	_persist_wallet_state()
+	wallet_changed.emit(coins)
+	return true
+
+func equip_accessory(accessory_id: String) -> bool:
+	if not owns_accessory(accessory_id):
+		return false
+	equipped_accessory = accessory_id
+	_persist_wallet_state()
+	return true
 
 func get_cosmetic_price(cosmetic_id: String) -> int:
 	match cosmetic_id:
@@ -95,12 +124,25 @@ func _load_wallet_state() -> void:
 		purchased_classes.clear()
 		owned_cosmetics = ["standard"]
 		equipped_cosmetic = "standard"
+		owned_accessories = ["none"]
+		equipped_accessory = "none"
 		return
 	var key := str(current_slot)
 	coins = maxi(0, int(config.get_value("wallet", key, 0)))
 	play_seconds = clampf(float(config.get_value("play_seconds", key, 0.0)), 0.0, 59.99)
 	purchased_classes.clear()
 	owned_cosmetics.clear()
+	owned_accessories.clear()
+	var saved_accessories = config.get_value("owned_accessories", key, ["none"])
+	if saved_accessories is Array:
+		for accessory_id in saved_accessories:
+			if str(accessory_id) in ["none", "radio_pack", "visor", "foundation_badge"] and str(accessory_id) not in owned_accessories:
+				owned_accessories.append(str(accessory_id))
+	if "none" not in owned_accessories:
+		owned_accessories.append("none")
+	equipped_accessory = str(config.get_value("equipped_accessory", key, "none"))
+	if equipped_accessory not in owned_accessories:
+		equipped_accessory = "none"
 	var saved_cosmetics = config.get_value("owned_cosmetics", key, ["standard"])
 	if saved_cosmetics is Array:
 		for cosmetic_id in saved_cosmetics:
@@ -127,6 +169,8 @@ func _persist_wallet_state() -> void:
 	config.set_value("owned_classes", key, purchased_classes)
 	config.set_value("owned_cosmetics", key, owned_cosmetics)
 	config.set_value("equipped_cosmetic", key, equipped_cosmetic)
+	config.set_value("owned_accessories", key, owned_accessories)
+	config.set_value("equipped_accessory", key, equipped_accessory)
 	config.save(SLOT_CONFIG_PATH)
 
 func has_save(slot: int) -> bool:
@@ -162,6 +206,8 @@ func delete_slot(slot: int) -> bool:
 	config.erase_section_key("owned_classes", key)
 	config.erase_section_key("owned_cosmetics", key)
 	config.erase_section_key("equipped_cosmetic", key)
+	config.erase_section_key("owned_accessories", key)
+	config.erase_section_key("equipped_accessory", key)
 	if config.save(SLOT_CONFIG_PATH) != OK:
 		return false
 	if safe_slot == current_slot:
