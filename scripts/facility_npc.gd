@@ -10,6 +10,8 @@ extends CharacterBody3D
 var target_position := Vector3.ZERO
 var wait_timer := 0.0
 var gravity := 18.0
+var speech_timer := 0.0
+var speech_label: Label3D
 
 func _ready() -> void:
 	_build_appearance()
@@ -38,6 +40,14 @@ func _build_appearance() -> void:
 	label.pixel_size = 0.008
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
+	speech_label = Label3D.new()
+	speech_label.position = Vector3(0, 1.65, 0)
+	speech_label.font_size = 22
+	speech_label.pixel_size = 0.007
+	speech_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	speech_label.modulate = Color(1.0, 0.95, 0.72)
+	speech_label.visible = false
+	add_child(speech_label)
 
 func _role_color() -> Color:
 	match role_id:
@@ -50,7 +60,40 @@ func _choose_target() -> void:
 	target_position = patrol_center + Vector3(randf_range(-patrol_half_extents.x, patrol_half_extents.x), 0.0, randf_range(-patrol_half_extents.y, patrol_half_extents.y))
 	wait_timer = randf_range(0.5, 1.8)
 
+## Called by the local chat system when a nearby player sends a message.
+## Returns the line shown above this NPC; this is a local prototype, not network chat.
+func react_to_chat(message: String) -> String:
+	var normalized := message.to_lower()
+	var line := "Я тебя не расслышал. Повтори, пожалуйста."
+	if normalized.contains("привет") or normalized.contains("здравств"):
+		line = "Привет. Ты здесь недавно?"
+	elif normalized.contains("scp") or normalized.contains("объект"):
+		line = "Лучше держаться подальше от камер содержания."
+	elif normalized.contains("помоги") or normalized.contains("помощ"):
+		match role_id:
+			"scientist": line = "Я могу подсказать дорогу в лабораторию."
+			"security", "swat": line = "Не отходи далеко от безопасной зоны."
+			_: line = "Сам пытаюсь найти выход отсюда."
+	elif normalized.contains("кто") or normalized.contains("что"):
+		match role_id:
+			"scientist": line = "Я сотрудник лаборатории. Сейчас занят исследованиями."
+			"security": line = "Служба безопасности. Соблюдай правила объекта."
+			"swat": line = "Группа быстрого реагирования на месте."
+			_: line = "Я тоже пытаюсь разобраться, что происходит."
+	elif role_id == "scientist":
+		line = "Сейчас не могу отвлекаться, у меня работа в лаборатории."
+	elif role_id == "security" or role_id == "swat":
+		line = "Продолжай движение и не мешай патрулю."
+	speech_label.text = line
+	speech_label.visible = true
+	speech_timer = 3.5
+	return line
+
 func _physics_process(delta: float) -> void:
+	if speech_timer > 0.0:
+		speech_timer -= delta
+		if speech_timer <= 0.0 and is_instance_valid(speech_label):
+			speech_label.visible = false
 	if wait_timer > 0.0:
 		wait_timer -= delta
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 4.0 * delta)
