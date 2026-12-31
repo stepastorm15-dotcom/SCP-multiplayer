@@ -4,10 +4,10 @@ extends Node3D
 const WALL_HEIGHT := 3.6
 const WALL_THICKNESS := 0.3
 const FLOOR_THICKNESS := 0.25
+const ACCESS_DOOR_SCRIPT := preload("res://scripts/access_door.gd")
 
 var wall_material: StandardMaterial3D
 var floor_material: StandardMaterial3D
-var accent_material: StandardMaterial3D
 
 func _ready() -> void:
 	_make_materials()
@@ -19,7 +19,7 @@ func _ready() -> void:
 	_build_corridor(Vector3(-1, 0, 0), Vector2(14, 4), "CENTRAL CORRIDOR")
 	_build_corridor(Vector3(5, 0, -2.5), Vector2(4, 9), "")
 	_build_corridor(Vector3(5, 0, 2.5), Vector2(4, 9), "")
-	_build_scp_doors()
+	_build_access_doors()
 
 func _make_materials() -> void:
 	wall_material = StandardMaterial3D.new()
@@ -28,10 +28,6 @@ func _make_materials() -> void:
 	floor_material = StandardMaterial3D.new()
 	floor_material.albedo_color = Color(0.16, 0.18, 0.21)
 	floor_material.roughness = 0.95
-	accent_material = StandardMaterial3D.new()
-	accent_material.albedo_color = Color(0.55, 0.12, 0.1)
-	accent_material.emission_enabled = true
-	accent_material.emission = Color(0.25, 0.025, 0.02)
 
 func _build_room(center: Vector3, size: Vector2, sign_text: String, subtitle: String) -> void:
 	_build_floor(Vector3(center.x, -0.12, center.z), Vector3(size.x, FLOOR_THICKNESS, size.y))
@@ -95,12 +91,15 @@ func _add_sign(pos: Vector3, heading: String, detail: String) -> void:
 	sign.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	add_child(sign)
 
-func _build_scp_doors() -> void:
-	for index in range(3):
-		var door := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.22, 2.8, 2.2)
-		door.mesh = mesh
-		door.material_override = accent_material
-		door.position = Vector3(-1.0 + index * 3.0, 1.4, -5.2)
-		add_child(door)
+func _build_access_doors() -> void:
+	_add_access_door(Vector3(5.5, 1.4, 0), 2, "LAB / SECURITY")
+	_add_access_door(Vector3(-7.0, 1.4, 0), 3, "D BLOCK")
+
+func _add_access_door(pos: Vector3, level: int, label_text: String) -> void:
+	var door := StaticBody3D.new()
+	door.set_script(ACCESS_DOOR_SCRIPT)
+	door.position = pos
+	door.set("required_access_level", level)
+	door.set("door_label", label_text)
+	add_child(door)
+
