@@ -51,6 +51,9 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 	if should_lock == night_lockdown_active:
 		return
 	night_lockdown_active = should_lock
+	for door in get_tree().get_nodes_in_group("d_class_cell_doors"):
+		if door.has_method("set_locked"):
+			door.set_locked(night_lockdown_active)
 	if not night_lockdown_active:
 		for child in get_children():
 			if child.has_method("show_dialogue") and str(child.get("role_id")) == "d_class":
@@ -62,7 +65,7 @@ func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
 			continue
 		var role := str(child.get("role_id"))
 		if role == "d_class":
-			child.return_to_d_block(Vector3(-13.0 + randf_range(-2.0, 2.0), 0.9, randf_range(-2.0, 2.0)))
+			child.return_to_d_block(Vector3(-18.0, 0.9, [-4.5, 0.0, 4.5][randi_range(0, 2)]))
 			d_class_count += 1
 		elif role == "security" or role == "swat":
 			child.show_dialogue("Ночное ограничение активировано. Проверяю блок D.", 4.0)
