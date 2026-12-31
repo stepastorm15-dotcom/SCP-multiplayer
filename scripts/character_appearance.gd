@@ -3,6 +3,7 @@ extends Node3D
 
 @export var role_id := "d_class"
 @export var cosmetic_style := "standard"
+@export var equipped_accessory := "none"
 
 var materials: Dictionary = {}
 var animated_arms: Array[MeshInstance3D] = []
@@ -130,6 +131,52 @@ func build(role: String) -> void:
 	for side in [-1.0, 1.0]:
 		_box(Vector3(side * 0.2, -0.27, -0.17), Vector3(0.045, 0.11, 0.04), trim)
 	_box(Vector3(0, 0.29, 0.16), Vector3(0.22, 0.12, 0.08), dark)
+	_add_accessory()
+
+func _add_accessory() -> void:
+	var accessory_root := Node3D.new()
+	accessory_root.name = "EquippedAccessory"
+	add_child(accessory_root)
+	var accent := _mat(Color(0.16, 0.48, 0.58), 0.35)
+	var gold := _mat(Color(0.95, 0.72, 0.24), 0.55)
+	match equipped_accessory:
+		"radio_pack":
+			var pack := MeshInstance3D.new()
+			var pack_mesh := BoxMesh.new()
+			pack_mesh.size = Vector3(0.28, 0.34, 0.13)
+			pack.mesh = pack_mesh
+			pack.position = Vector3(0.0, -0.01, 0.19)
+			pack.material_override = _mat(Color(0.08, 0.12, 0.15))
+			accessory_root.add_child(pack)
+			var antenna := MeshInstance3D.new()
+			var antenna_mesh := BoxMesh.new()
+			antenna_mesh.size = Vector3(0.025, 0.19, 0.025)
+			antenna.mesh = antenna_mesh
+			antenna.position = Vector3(0.1, 0.22, 0.19)
+			antenna.material_override = metal_accessory_material()
+			accessory_root.add_child(antenna)
+		"visor":
+			var visor := MeshInstance3D.new()
+			var visor_mesh := BoxMesh.new()
+			visor_mesh.size = Vector3(0.37, 0.075, 0.055)
+			visor.mesh = visor_mesh
+			visor.position = Vector3(0.0, 0.63, -0.235)
+			visor.material_override = accent
+			accessory_root.add_child(visor)
+		"foundation_badge":
+			var badge := MeshInstance3D.new()
+			var badge_mesh := BoxMesh.new()
+			badge_mesh.size = Vector3(0.12, 0.15, 0.035)
+			badge.mesh = badge_mesh
+			badge.position = Vector3(0.19, 0.16, -0.205)
+			badge.material_override = gold
+			accessory_root.add_child(badge)
+
+func metal_accessory_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.42, 0.48, 0.53)
+	material.metallic = 0.7
+	return material
 
 func _process(delta: float) -> void:
 	var speed_ratio := 0.0
