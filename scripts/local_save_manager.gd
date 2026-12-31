@@ -5,7 +5,13 @@ const AUTOSAVE_INTERVAL := 1.0
 const SLOT_CONFIG_PATH := "user://scp_save_slots.cfg"
 const SLOT_COUNT := 3
 
+signal wallet_changed(coins: int)
+signal reward_earned(amount: int)
+
 var current_slot := 1
+var coins := 0
+var play_seconds := 0.0
+var purchased_classes: Array[String] = []
 var _autosave_timer := 0.0
 var _loaded_player_ids: Dictionary = {}
 
@@ -28,6 +34,26 @@ func select_slot(slot: int) -> void:
 	var config := ConfigFile.new()
 	config.set_value("save", "selected_slot", current_slot)
 	config.save(SLOT_CONFIG_PATH)
+
+func get_class_price(class_id: String) -> int:
+	match class_id:
+		"foundation_head":
+			return 10000
+		"rebel_head":
+			return 5000
+	return -1
+
+func owns_class(class_id: String) -> bool:
+	return class_id in purchased_classes
+
+func purchase_class(class_id: String) -> bool:
+	var price := get_class_price(class_id)
+	if price < 0 or owns_class(class_id) or coins < price:
+		return false
+	coins -= price
+	purchased_classes.append(class_id)
+	wallet_changed.emit(coins)
+	return true
 
 func has_save(slot: int) -> bool:
 	return FileAccess.file_exists(_slot_path(slot))
@@ -67,6 +93,13 @@ func _process(delta: float) -> void:
 	var player := players[0]
 	if not is_instance_valid(player):
 		return
+	play_seconds += 1.0
+	if play_seconds >= 60.0:
+		var minutes := int(play_seconds / 60.0)
+		play_seconds -= float(minutes * 60)
+		coins += minutes * 10
+		wallet_changed.emit(coins)
+		reward_earned.emit(minutes * 10)
 	if not _loaded_player_ids.has(player.get_instance_id()):
 		_restore_player(player)
 		_loaded_player_ids[player.get_instance_id()] = true
@@ -78,13 +111,16 @@ func _save_player(player: Node3D) -> void:
 		"class_id": str(player.get("player_class_id")),
 		"position": [player.global_position.x, player.global_position.y, player.global_position.z],
 		"rotation_y": player.rotation.y,
-		"health": int(player.get("current_health"))
+		"health": int(player.get("current_health")),
+		"coins": coins,
+		"play_seconds": play_seconds,
+		"purchased_classes": purchased_classes
 	}
 	var inventory = player.get("inventory")
 	if inventory != null:
 		data["access_level"] = int(inventory.get("access_level"))
 		var items = inventory.get("items")
-		if items is Array:
+		if items is Dictionary:
 			data["items"] = items
 	var file := FileAccess.open(_slot_path(current_slot), FileAccess.WRITE)
 	if file == null:
@@ -105,6 +141,15 @@ func _restore_player(player: Node3D) -> void:
 	if not parsed is Dictionary or int(parsed.get("version", 0)) != 1:
 		push_warning("Файл сохранения повреждён или имеет неподдерживаемую версию.")
 		return
+	coins = maxi(0, int(parsed.get("coins", 0)))
+	play_seconds = clampf(float(parsed.get("play_seconds", 0.0)), 0.0, 59.99)
+	purchased_classes.clear()
+	var saved_classes = parsed.get("purchased_classes", [])
+	if saved_classes is Array:
+		for owned_class in saved_classes:
+			if str(owned_class) in ["foundation_head", "rebel_head"] and str(owned_class) not in purchased_classes:
+				purchased_classes.append(str(owned_class))
+	wallet_changed.emit(coins)
 	var class_id := str(parsed.get("class_id", "d_class"))
 	if player.has_method("apply_class"):
 		player.apply_class(class_id)
@@ -116,8 +161,8 @@ func _restore_player(player: Node3D) -> void:
 	var inventory = player.get("inventory")
 	if inventory != null:
 		inventory.set("access_level", int(parsed.get("access_level", inventory.get("access_level"))))
-		var saved_items = parsed.get("items", [])
-		if saved_items is Array:
-			inventory.set("items", saved_items.duplicate())
+		var saved_items = parsed.get("items", {})
+		if saved_items is Dictionary:
+			inventory.set("items", saved_items.duplicate(true))
 	if player.has_method("_refresh_inventory"):
 		player._refresh_inventory()
