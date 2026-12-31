@@ -19,6 +19,7 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(SLOT_CONFIG_PATH) == OK:
 		current_slot = clampi(int(config.get_value("save", "selected_slot", 1)), 1, SLOT_COUNT)
+	_load_wallet_state()
 	var legacy_path := "user://scp_multiplayer_save.json"
 	if not has_save(1) and FileAccess.file_exists(legacy_path):
 		var legacy := FileAccess.open(legacy_path, FileAccess.READ)
@@ -34,6 +35,7 @@ func select_slot(slot: int) -> void:
 	var config := ConfigFile.new()
 	config.set_value("save", "selected_slot", current_slot)
 	config.save(SLOT_CONFIG_PATH)
+	_load_wallet_state()
 
 func get_class_price(class_id: String) -> int:
 	match class_id:
@@ -52,8 +54,36 @@ func purchase_class(class_id: String) -> bool:
 		return false
 	coins -= price
 	purchased_classes.append(class_id)
+	_persist_wallet_state()
 	wallet_changed.emit(coins)
 	return true
+
+func _load_wallet_state() -> void:
+	var config := ConfigFile.new()
+	if config.load(SLOT_CONFIG_PATH) != OK:
+		coins = 0
+		play_seconds = 0.0
+		purchased_classes.clear()
+		return
+	var key := str(current_slot)
+	coins = maxi(0, int(config.get_value("wallet", key, 0)))
+	play_seconds = clampf(float(config.get_value("play_seconds", key, 0.0)), 0.0, 59.99)
+	purchased_classes.clear()
+	var saved = config.get_value("owned_classes", key, [])
+	if saved is Array:
+		for class_id in saved:
+			if str(class_id) in ["foundation_head", "rebel_head"] and str(class_id) not in purchased_classes:
+				purchased_classes.append(str(class_id))
+	wallet_changed.emit(coins)
+
+func _persist_wallet_state() -> void:
+	var config := ConfigFile.new()
+	config.load(SLOT_CONFIG_PATH)
+	var key := str(current_slot)
+	config.set_value("wallet", key, coins)
+	config.set_value("play_seconds", key, play_seconds)
+	config.set_value("owned_classes", key, purchased_classes)
+	config.save(SLOT_CONFIG_PATH)
 
 func has_save(slot: int) -> bool:
 	return FileAccess.file_exists(_slot_path(slot))
@@ -98,6 +128,7 @@ func _process(delta: float) -> void:
 		var minutes := int(play_seconds / 60.0)
 		play_seconds -= float(minutes * 60)
 		coins += minutes * 10
+		_persist_wallet_state()
 		wallet_changed.emit(coins)
 		reward_earned.emit(minutes * 10)
 	if not _loaded_player_ids.has(player.get_instance_id()):
@@ -141,14 +172,15 @@ func _restore_player(player: Node3D) -> void:
 	if not parsed is Dictionary or int(parsed.get("version", 0)) != 1:
 		push_warning("Файл сохранения повреждён или имеет неподдерживаемую версию.")
 		return
-	coins = maxi(0, int(parsed.get("coins", 0)))
-	play_seconds = clampf(float(parsed.get("play_seconds", 0.0)), 0.0, 59.99)
+	coins = maxi(0, int(parsed.get("coins", coins)))
+	play_seconds = clampf(float(parsed.get("play_seconds", play_seconds)), 0.0, 59.99)
 	purchased_classes.clear()
 	var saved_classes = parsed.get("purchased_classes", [])
 	if saved_classes is Array:
 		for owned_class in saved_classes:
 			if str(owned_class) in ["foundation_head", "rebel_head"] and str(owned_class) not in purchased_classes:
 				purchased_classes.append(str(owned_class))
+	_persist_wallet_state()
 	wallet_changed.emit(coins)
 	var class_id := str(parsed.get("class_id", "d_class"))
 	if player.has_method("apply_class"):
