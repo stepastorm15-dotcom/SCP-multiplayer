@@ -12,6 +12,8 @@ const CLASS_NAMES := ["D-класс", "Учёный", "Охрана", "Спец�
 
 var current_room_code := ""
 var selected_class := "d_class"
+var available_class_ids: Array[String] = ["d_class", "scientist", "security", "swat"]
+var available_class_names: Array[String] = ["D-класс", "Учёный", "Охрана", "Спецназ"]
 
 func _ready() -> void:
 	status_label.text = "Выбери способ игры. Сейчас доступен локальный тестовый режим."
@@ -19,6 +21,14 @@ func _ready() -> void:
 	class_option.clear()
 	for index in range(CLASS_NAMES.size()):
 		class_option.add_item(CLASS_NAMES[index], index)
+	if LocalSaveManager.owns_class("foundation_head"):
+		available_class_ids.append("foundation_head")
+		available_class_names.append("Глава Фонда")
+		class_option.add_item("Глава Фонда", available_class_ids.size() - 1)
+	if LocalSaveManager.owns_class("rebel_head"):
+		available_class_ids.append("rebel_head")
+		available_class_names.append("Глава повстанцев")
+		class_option.add_item("Глава повстанцев", available_class_ids.size() - 1)
 	class_option.select(0)
 	_on_class_selected(0)
 	save_slot_option.clear()
@@ -29,9 +39,9 @@ func _ready() -> void:
 	_update_save_slot_status()
 
 func _on_class_selected(index: int) -> void:
-	if index >= 0 and index < CLASS_IDS.size():
-		selected_class = CLASS_IDS[index]
-		status_label.text = "Выбран класс: " + CLASS_NAMES[index] + ". Запусти локальный тест для начала игры."
+	if index >= 0 and index < available_class_ids.size():
+		selected_class = available_class_ids[index]
+		status_label.text = "Выбран класс: " + available_class_names[index] + ". Запусти локальный тест для начала игры."
 
 func _on_save_slot_selected(index: int) -> void:
 	var slot := index + 1
