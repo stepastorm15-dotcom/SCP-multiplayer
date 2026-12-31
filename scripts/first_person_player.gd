@@ -4,8 +4,11 @@ extends CharacterBody3D
 @export var mouse_sensitivity := 0.002
 @export var gravity := 18.0
 @export var max_health := 100
+@export_enum("D-класс:d_class", "Учёный:scientist", "Охрана:security", "Спецназ:swat", "Повстанец:rebel", "Глава Фонда:foundation_head", "Глава повстанцев:rebel_head") var starting_class := "d_class"
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+
+const CLASS_DATA := preload("res://scripts/player_classes.gd")
 
 var look_enabled := true
 var inventory: PlayerInventory
@@ -13,15 +16,29 @@ var status_label: Label
 var inventory_label: Label
 var current_health := 100
 var armor_bonus := 0
+var player_class_id := "d_class"
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	current_health = max_health
 	inventory = PlayerInventory.new()
 	add_child(inventory)
-	inventory.set_access_level(0)
 	inventory.item_message.connect(_show_status)
+	apply_class(starting_class)
 	_build_hud()
+
+func apply_class(class_id: String) -> void:
+	var data: Dictionary = CLASS_DATA.get_data(class_id)
+	player_class_id = class_id if CLASS_DATA.CLASSES.has(class_id) else "d_class"
+	max_health = int(data.get("health", 100))
+	current_health = max_health
+	armor_bonus = max(0, max_health - 100)
+	inventory.items.clear()
+	inventory.access_level = int(data.get("access", 0))
+	for item_id in data.get("items", []):
+		inventory.add_item(str(item_id))
+	_refresh_inventory()
+	if status_label != null:
+		_show_status("Класс: " + str(data.get("title", "D-класс")))
 
 func _build_hud() -> void:
 	var hud := CanvasLayer.new()
@@ -35,13 +52,15 @@ func _build_hud() -> void:
 	inventory_label.add_theme_font_size_override("font_size", 16)
 	hud.add_child(inventory_label)
 	_refresh_inventory()
+	_show_status("Класс: " + CLASS_DATA.get_title(player_class_id))
 
 func _show_status(message: String) -> void:
-	status_label.text = message
+	if status_label != null:
+		status_label.text = message
 
 func _refresh_inventory() -> void:
-	if inventory_label != null:
-		inventory_label.text = "Здоровье: %d | Броня: +%d | %s" % [current_health, armor_bonus, inventory.get_access_name()]
+	if inventory_label != null and inventory != null:
+		inventory_label.text = "%s | Здоровье: %d | Броня: +%d | %s" % [CLASS_DATA.get_title(player_class_id), current_health, armor_bonus, inventory.get_access_name()]
 
 func give_access_card(level: int) -> void:
 	inventory.set_access_level(level)
@@ -57,7 +76,12 @@ func collect_pickup(kind: String, item_key: String, level: int, bonus: int, labe
 			armor_bonus += max(0, bonus)
 			max_health += max(0, bonus)
 			current_health += max(0, bonus)
-		"weapon", "medkit":
+		"weapon":
+			inventory.add_item(item_key)
+			if player_class_id == "d_class":
+				apply_class("rebel")
+				return "Ты подобрал оружие и стал повстанцем!"
+		"medkit":
 			inventory.add_item(item_key)
 		_:
 			return "Неизвестный предмет."
