@@ -9,6 +9,13 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Head/Camera3D
 
 const CLASS_DATA := preload("res://scripts/player_classes.gd")
+const SPAWN_POINTS := {
+	"d_class": Vector3(-13, 1.1, 3),
+	"scientist": Vector3(5, 1.1, -9),
+	"security": Vector3(5, 1.1, 8),
+	"swat": Vector3(19, 1.1, 0),
+	"rebel": Vector3(-13, 1.1, 3)
+}
 
 var look_enabled := true
 var inventory: PlayerInventory
@@ -19,6 +26,12 @@ var armor_bonus := 0
 var player_class_id := "d_class"
 
 func _ready() -> void:
+	var profile := ConfigFile.new()
+	if profile.load("user://player_profile.cfg") == OK:
+		starting_class = str(profile.get_value("player", "class_id", starting_class))
+	if not SPAWN_POINTS.has(starting_class):
+		starting_class = "d_class"
+	position = SPAWN_POINTS[starting_class]
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	inventory = PlayerInventory.new()
 	add_child(inventory)
