@@ -35,7 +35,7 @@ func build(role: String) -> void:
 	_capsule(0.105, 0.2, Vector3(0, 0.34, 0), skin)
 	# Hair / helmet / cap
 	match role_id:
-		"security", "swat", "rebel_head", "foundation_head":
+		"security", "swat":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.245, 0.15, 0.235), dark)
 			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
 			if role_id == "swat":
@@ -44,6 +44,12 @@ func build(role: String) -> void:
 				_box(Vector3(0, 0.76, -0.23), Vector3(0.28, 0.06, 0.04), trim)
 		"scientist":
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), white)
+		"foundation_head":
+			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), dark)
+			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
+		"rebel_head":
+			_sphere(Vector3(0, 0.79, 0), Vector3(0.245, 0.15, 0.235), dark)
+			_box(Vector3(0, 0.70, -0.19), Vector3(0.34, 0.12, 0.13), dark)
 		_:
 			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.105, 0.22), dark)
 	# Face details
@@ -75,7 +81,7 @@ func build(role: String) -> void:
 		for button_y in [0.13, 0.02, -0.09]:
 			_sphere(Vector3(0.035, button_y, -0.2), Vector3(0.018, 0.018, 0.012), metal)
 		_box(Vector3(0.2, 0.24, -0.2), Vector3(0.09, 0.12, 0.025), trim)
-	elif role_id in ["security", "swat", "rebel_head", "foundation_head"]:
+	elif role_id in ["security", "swat"]:
 		_box(Vector3(0, 0.03, -0.17), Vector3(0.5, 0.43, 0.09), dark)
 		_box(Vector3(0, 0.09, -0.225), Vector3(0.15, 0.1, 0.025), trim)
 		_box(Vector3(0, -0.27, -0.17), Vector3(0.52, 0.09, 0.1), dark)
@@ -91,6 +97,17 @@ func build(role: String) -> void:
 		# Knee pads
 		for side in [-1.0, 1.0]:
 			_box(Vector3(side * 0.14, -0.59, -0.12), Vector3(0.19, 0.14, 0.07), dark)
+	elif role_id == "foundation_head":
+		_box(Vector3(0, -0.01, -0.19), Vector3(0.24, 0.56, 0.045), white)
+		_box(Vector3(0, 0.10, -0.22), Vector3(0.055, 0.30, 0.025), dark)
+		_box(Vector3(-0.15, 0.13, -0.22), Vector3(0.12, 0.34, 0.025), cloth)
+		_box(Vector3(0.15, 0.13, -0.22), Vector3(0.12, 0.34, 0.025), cloth)
+		_box(Vector3(-0.23, 0.18, -0.20), Vector3(0.10, 0.11, 0.025), trim)
+	elif role_id == "rebel_head":
+		_box(Vector3(0, -0.30, -0.17), Vector3(0.46, 0.10, 0.08), dark)
+		_box(Vector3(0.0, 0.34, -0.12), Vector3(0.50, 0.15, 0.12), dark)
+		_box(Vector3(0.24, 0.03, -0.18), Vector3(0.06, 0.35, 0.04), trim)
+		_box(Vector3(-0.22, 0.17, -0.20), Vector3(0.12, 0.12, 0.04), trim)
 	else:
 		_box(Vector3(0, -0.28, -0.17), Vector3(0.45, 0.08, 0.07), trim)
 		_box(Vector3(0.19, 0.12, -0.17), Vector3(0.12, 0.16, 0.04), dark)
@@ -146,6 +163,7 @@ func _uniform_color() -> Color:
 		"security": return Color(0.12, 0.22, 0.34)
 		"swat": return Color(0.09, 0.11, 0.14)
 		"rebel", "rebel_head": return Color(0.28, 0.34, 0.24)
+		"foundation_head": return Color(0.025, 0.03, 0.045)
 		_: return Color(0.68, 0.31, 0.16)
 
 func _trim_color() -> Color:
@@ -154,6 +172,7 @@ func _trim_color() -> Color:
 		"security": return Color(0.85, 0.72, 0.28)
 		"swat": return Color(0.75, 0.12, 0.1)
 		"rebel", "rebel_head": return Color(0.72, 0.2, 0.13)
+		"foundation_head": return Color(0.86, 0.68, 0.28)
 		_: return Color(0.9, 0.68, 0.3)
 
 func _mat(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
