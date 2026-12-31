@@ -213,6 +213,17 @@ func begin_night_escort(destination: Vector3) -> void:
 	night_escort_active = true
 	_show_status("Ночное ограничение: охрана сопровождает тебя обратно в блок D.")
 
+func receive_scp_contact(scp_id: String) -> void:
+	current_health = 0
+	_refresh_inventory()
+	_show_status(scp_id + " настиг тебя. Медперсонал доставил тебя в лабораторию.")
+	await get_tree().create_timer(1.0).timeout
+	global_position = Vector3(5.0, 1.1, -9.0)
+	velocity = Vector3.ZERO
+	current_health = max_health
+	_refresh_inventory()
+	_show_status("Мы дали тебе волшебные таблеточки, теперь ты выживешь.")
+
 func _play_interaction_motion() -> void:
 	if is_instance_valid(interaction_tween):
 		interaction_tween.kill()
