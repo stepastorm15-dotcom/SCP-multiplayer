@@ -27,15 +27,10 @@ func _build_appearance() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = capsule
 	add_child(collision)
-	var visual := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.32
-	mesh.height = 1.65
-	visual.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = _role_color()
-	visual.material_override = material
-	add_child(visual)
+	var appearance := Node3D.new()
+	appearance.set_script(load("res://scripts/character_appearance.gd"))
+	appearance.role_id = role_id
+	add_child(appearance)
 	var label := Label3D.new()
 	label.text = display_name
 	label.position = Vector3(0, 1.15, 0)
