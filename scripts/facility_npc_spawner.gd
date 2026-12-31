@@ -6,6 +6,8 @@ const NPC_SCRIPT := preload("res://scripts/facility_npc.gd")
 @export var enabled := true
 @export_range(0, 8) var per_role := 2
 
+var night_lockdown_active := false
+
 func _ready() -> void:
 	if not enabled:
 		return
@@ -41,3 +43,29 @@ func alert_security(source_npc: Node3D) -> void:
 			responders += 1
 	if responders == 0:
 		source_npc.show_dialogue("Вызов отправлен, но охрана пока недоступна.", 4.0)
+
+
+## Local night routine: D-class NPCs are directed back into their block.
+func set_night_lockdown(hour: int, minute: int, is_night: bool) -> void:
+	var should_lock := is_night and hour >= 0 and hour < 6
+	if should_lock == night_lockdown_active:
+		return
+	night_lockdown_active = should_lock
+	if not night_lockdown_active:
+		for child in get_children():
+			if child.has_method("show_dialogue") and str(child.get("role_id")) == "d_class":
+				child.show_dialogue("Утро. Ночное ограничение снято.", 3.0)
+		return
+	var d_class_count := 0
+	for child in get_children():
+		if not child.has_method("show_dialogue"):
+			continue
+		var role := str(child.get("role_id"))
+		if role == "d_class":
+			child.return_to_d_block(Vector3(-13.0 + randf_range(-2.0, 2.0), 0.9, randf_range(-2.0, 2.0)))
+			d_class_count += 1
+		elif role == "security" or role == "swat":
+			child.show_dialogue("Ночное ограничение активировано. Проверяю блок D.", 4.0)
+	for child in get_children():
+		if child.has_method("show_dialogue") and str(child.get("role_id")) == "security":
+			child.respond_to_alert(Vector3(-13.0, 0.9, 0.0))
