@@ -1,11 +1,30 @@
 extends Node
 ## Local autosave prototype. Cloud sync will be added with the account backend later.
 
-const SAVE_PATH := "user://scp_multiplayer_save.json"
 const AUTOSAVE_INTERVAL := 1.0
+const SLOT_CONFIG_PATH := "user://scp_save_slots.cfg"
+const SLOT_COUNT := 3
 
+var current_slot := 1
 var _autosave_timer := 0.0
 var _loaded_player_ids: Dictionary = {}
+
+func _ready() -> void:
+	var config := ConfigFile.new()
+	if config.load(SLOT_CONFIG_PATH) == OK:
+		current_slot = clampi(int(config.get_value("save", "selected_slot", 1)), 1, SLOT_COUNT)
+
+func select_slot(slot: int) -> void:
+	current_slot = clampi(slot, 1, SLOT_COUNT)
+	var config := ConfigFile.new()
+	config.set_value("save", "selected_slot", current_slot)
+	config.save(SLOT_CONFIG_PATH)
+
+func has_save(slot: int) -> bool:
+	return FileAccess.file_exists(_slot_path(slot))
+
+func _slot_path(slot: int) -> String:
+	return "user://scp_multiplayer_slot_%d.json" % clampi(slot, 1, SLOT_COUNT)
 
 func _process(delta: float) -> void:
 	_autosave_timer += delta
@@ -37,7 +56,7 @@ func _save_player(player: Node3D) -> void:
 		var items = inventory.get("items")
 		if items is Array:
 			data["items"] = items
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_slot_path(current_slot), FileAccess.WRITE)
 	if file == null:
 		push_warning("Не удалось открыть файл локального сохранения: " + str(FileAccess.get_open_error()))
 		return
@@ -45,9 +64,9 @@ func _save_player(player: Node3D) -> void:
 	file.close()
 
 func _restore_player(player: Node3D) -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not has_save(current_slot):
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(_slot_path(current_slot), FileAccess.READ)
 	if file == null:
 		push_warning("Не удалось прочитать локальное сохранение.")
 		return
