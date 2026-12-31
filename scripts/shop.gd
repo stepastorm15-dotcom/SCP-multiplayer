@@ -37,5 +37,29 @@ func _on_foundation_pressed() -> void:
 func _on_rebel_pressed() -> void:
 	_buy_class("rebel_head", "Глава повстанцев")
 
+func _buy_or_equip_cosmetic(cosmetic_id: String, title: String) -> void:
+	if LocalSaveManager.owns_cosmetic(cosmetic_id):
+		LocalSaveManager.equip_cosmetic(cosmetic_id)
+		status_label.text = "Стиль «%s» надет. Он применится при следующем запуске игры." % title
+		return
+	var price := LocalSaveManager.get_cosmetic_price(cosmetic_id)
+	if LocalSaveManager.coins < price:
+		status_label.text = "Не хватает %d монет для стиля «%s»." % [price - LocalSaveManager.coins, title]
+		return
+	if LocalSaveManager.purchase_cosmetic(cosmetic_id):
+		LocalSaveManager.equip_cosmetic(cosmetic_id)
+		status_label.text = "Стиль «%s» куплен и выбран." % title
+	else:
+		status_label.text = "Не удалось купить стиль."
+
+func _on_blue_pressed() -> void:
+	_buy_or_equip_cosmetic("blue_uniform", "Синяя форма")
+
+func _on_forest_pressed() -> void:
+	_buy_or_equip_cosmetic("forest_uniform", "Лесная форма")
+
+func _on_gold_pressed() -> void:
+	_buy_or_equip_cosmetic("gold_trim", "Золотая отделка")
+
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
