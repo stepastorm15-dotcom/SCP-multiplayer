@@ -1,0 +1,41 @@
+extends Control
+
+@onready var coins_label: Label = $Center/Panel/Content/CoinsLabel
+@onready var status_label: Label = $Center/Panel/Content/StatusLabel
+
+func _ready() -> void:
+	LocalSaveManager.wallet_changed.connect(_on_wallet_changed)
+	_refresh_wallet()
+	status_label.text = "Получай 10 монет за каждую полную минуту игры."
+
+func _exit_tree() -> void:
+	if LocalSaveManager.wallet_changed.is_connected(_on_wallet_changed):
+		LocalSaveManager.wallet_changed.disconnect(_on_wallet_changed)
+
+func _on_wallet_changed(_coins: int) -> void:
+	_refresh_wallet()
+
+func _refresh_wallet() -> void:
+	coins_label.text = "Баланс: %d монет" % LocalSaveManager.coins
+
+func _buy_class(class_id: String, class_title: String) -> void:
+	if LocalSaveManager.owns_class(class_id):
+		status_label.text = "Класс «%s» уже куплен." % class_title
+		return
+	var price := LocalSaveManager.get_class_price(class_id)
+	if LocalSaveManager.coins < price:
+		status_label.text = "Не хватает монет. Нужно ещё %d." % (price - LocalSaveManager.coins)
+		return
+	if LocalSaveManager.purchase_class(class_id):
+		status_label.text = "Класс «%s» приобретён! Выбрать его можно перед началом игры." % class_title
+	else:
+		status_label.text = "Покупка не выполнена."
+
+func _on_foundation_pressed() -> void:
+	_buy_class("foundation_head", "Глава Фонда")
+
+func _on_rebel_pressed() -> void:
+	_buy_class("rebel_head", "Глава повстанцев")
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
