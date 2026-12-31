@@ -85,6 +85,11 @@ text = "Выбери способ игры."
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="StartTestButton" type="Button" parent="Center/Margin/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Запустить локальный тест"
+
 [node name="BackButton" type="Button" parent="Center/Margin/Panel/Content"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -93,4 +98,5 @@ text = "Назад"
 [connection signal="pressed" from="Center/Margin/Panel/Content/PublicButton" to="." method="_on_public_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/JoinButton" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/CreateButton" to="." method="_on_create_pressed"]
+[connection signal="pressed" from="Center/Margin/Panel/Content/StartTestButton" to="." method="_on_start_test_pressed"]
 [connection signal="pressed" from="Center/Margin/Panel/Content/BackButton" to="." method="_on_back_pressed"]
