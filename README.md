@@ -28,6 +28,8 @@ A Godot 4 project targeting Android and Windows from one shared codebase.
 - Purchased leader classes become selectable in the room browser.
 - Live coin balance shown in the first-person HUD.
 - Cosmetic uniform palettes: blue, forest and gold trim; ownership and equipped style persist per save slot.
+- Purchasable character accessories: radio pack (350), visor (500), Foundation badge (750); ownership and equipped accessory persist per save slot.
+- Procedural character appearance displays the equipped accessory when the facility scene loads.
 - Shop can equip owned cosmetic styles or purchase new ones; the selected style is applied to the player model when the facility loads.
 - Three independent save slots with rename and delete controls; deleting a slot also clears its local wallet and purchased-class unlocks.
 - Player inventory dictionary, access level, health, position, coins and class unlocks are included in local save data.
