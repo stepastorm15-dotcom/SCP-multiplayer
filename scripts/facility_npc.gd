@@ -20,6 +20,7 @@ var escort_target: Node3D
 @export var max_health := 100
 var current_health := 100
 var defeated := false
+var security_call_cooldown := 0.0
 
 func _ready() -> void:
 	current_health = max_health
@@ -53,9 +54,14 @@ func _build_appearance() -> void:
 	speech_label.visible = false
 	add_child(speech_label)
 
-func receive_hit(_attacker: Node3D, damage: int) -> void:
+func receive_hit(attacker: Node3D, damage: int) -> void:
 	if defeated:
 		return
+	if security_call_cooldown <= 0.0 and role_id != "security" and role_id != "swat":
+		var manager := get_parent()
+		if manager != null and manager.has_method("alert_security"):
+			manager.alert_security(self, attacker.global_position if is_instance_valid(attacker) else global_position)
+			security_call_cooldown = 8.0
 	current_health = maxi(0, current_health - maxi(0, damage))
 	if current_health == 0:
 		defeated = true
@@ -180,6 +186,7 @@ func _physics_process(delta: float) -> void:
 			wait_timer = 0.0
 		else:
 			wait_timer = 0.15
+	security_call_cooldown = maxf(0.0, security_call_cooldown - delta)
 	perception_timer -= delta
 	alert_cooldown = maxf(0.0, alert_cooldown - delta)
 	if perception_timer <= 0.0:
