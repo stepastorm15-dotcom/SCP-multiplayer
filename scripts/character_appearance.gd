@@ -1,0 +1,123 @@
+extends Node3D
+## Procedural low-poly character model shared by NPCs and the player.
+
+@export var role_id := "d_class"
+
+var materials: Dictionary = {}
+
+func _ready() -> void:
+	build(role_id)
+
+func build(role: String) -> void:
+	role_id = role
+	for child in get_children():
+		child.queue_free()
+	materials.clear()
+	var cloth := _mat(_uniform_color())
+	var dark := _mat(Color(0.055, 0.065, 0.08))
+	var skin := _mat(Color(0.72, 0.48, 0.34))
+	var trim := _mat(_trim_color())
+	var metal := _mat(Color(0.35, 0.39, 0.43), 0.7)
+	var white := _mat(Color(0.82, 0.86, 0.9))
+	var torso := _capsule(0.29, 0.72, Vector3(0, -0.02, 0), cloth)
+	var head := _sphere(Vector3(0, 0.57, 0), Vector3(0.23, 0.27, 0.22), skin)
+	_capsule(0.105, 0.2, Vector3(0, 0.34, 0), skin)
+	# Hair / helmet / cap
+	match role_id:
+		"security", "swat", "rebel_head":
+			_sphere(Vector3(0, 0.79, 0), Vector3(0.245, 0.15, 0.235), dark)
+			_box(Vector3(0, 0.73, -0.205), Vector3(0.31, 0.07, 0.12), dark)
+		"scientist":
+			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.12, 0.22), white)
+		_:
+			_sphere(Vector3(0, 0.79, 0), Vector3(0.235, 0.105, 0.22), dark)
+	# Face details
+	_box(Vector3(-0.075, 0.59, -0.195), Vector3(0.045, 0.035, 0.025), dark)
+	_box(Vector3(0.075, 0.59, -0.195), Vector3(0.045, 0.035, 0.025), dark)
+	_box(Vector3(0, 0.49, -0.205), Vector3(0.09, 0.025, 0.018), dark)
+	# Arms and hands
+	for side in [-1.0, 1.0]:
+		_capsule(0.085, 0.43, Vector3(side * 0.36, 0.0, 0), cloth)
+		_sphere(Vector3(side * 0.36, -0.27, -0.01), Vector3(0.09, 0.09, 0.09), skin)
+		# Legs and boots
+		_capsule(0.115, 0.48, Vector3(side * 0.14, -0.53, 0), dark if role_id in ["security", "swat", "rebel_head"] else cloth)
+		_box(Vector3(side * 0.14, -0.82, -0.045), Vector3(0.23, 0.13, 0.34), dark)
+	# Role-specific uniform details
+	if role_id == "scientist":
+		_box(Vector3(0, -0.01, -0.151), Vector3(0.42, 0.56, 0.035), white)
+		_box(Vector3(0, 0.13, -0.177), Vector3(0.055, 0.28, 0.025), trim)
+		_box(Vector3(0.19, 0.08, -0.17), Vector3(0.11, 0.13, 0.04), white)
+	elif role_id in ["security", "swat", "rebel_head"]:
+		_box(Vector3(0, 0.03, -0.17), Vector3(0.5, 0.43, 0.09), dark)
+		_box(Vector3(0, 0.09, -0.225), Vector3(0.15, 0.1, 0.025), trim)
+		_box(Vector3(0, -0.27, -0.17), Vector3(0.52, 0.09, 0.1), dark)
+		for side in [-1.0, 1.0]:
+			_box(Vector3(side * 0.23, 0.0, -0.12), Vector3(0.12, 0.2, 0.13), dark)
+	else:
+		_box(Vector3(0, -0.28, -0.17), Vector3(0.45, 0.08, 0.07), trim)
+		_box(Vector3(0.19, 0.12, -0.17), Vector3(0.12, 0.16, 0.04), dark)
+	# Shoulder patches / insignia
+	_box(Vector3(-0.31, 0.13, -0.02), Vector3(0.1, 0.11, 0.12), trim)
+	_box(Vector3(0.31, 0.13, -0.02), Vector3(0.1, 0.11, 0.12), trim)
+	# Belt buckle
+	_box(Vector3(0, -0.28, -0.22), Vector3(0.11, 0.07, 0.035), metal)
+
+func _uniform_color() -> Color:
+	match role_id:
+		"scientist": return Color(0.68, 0.73, 0.8)
+		"security": return Color(0.12, 0.22, 0.34)
+		"swat": return Color(0.09, 0.11, 0.14)
+		"rebel", "rebel_head": return Color(0.28, 0.34, 0.24)
+		_: return Color(0.68, 0.31, 0.16)
+
+func _trim_color() -> Color:
+	match role_id:
+		"scientist": return Color(0.2, 0.42, 0.72)
+		"security": return Color(0.85, 0.72, 0.28)
+		"swat": return Color(0.75, 0.12, 0.1)
+		"rebel", "rebel_head": return Color(0.72, 0.2, 0.13)
+		_: return Color(0.9, 0.68, 0.3)
+
+func _mat(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = 0.78
+	return material
+
+func _box(pos: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = material
+	add_child(node)
+	return node
+
+func _sphere(pos: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh.radial_segments = 12
+	mesh.rings = 8
+	node.mesh = mesh
+	node.position = pos
+	node.scale = size * 2.0
+	node.material_override = material
+	add_child(node)
+	return node
+
+func _capsule(radius: float, height: float, pos: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh.radial_segments = 10
+	mesh.rings = 4
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = material
+	add_child(node)
+	return node
