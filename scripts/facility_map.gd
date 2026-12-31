@@ -96,12 +96,13 @@ func _build_access_doors() -> void:
 	_add_access_door(Vector3(5.5, 1.4, 0), 2, "LAB / SECURITY")
 	_add_access_door(Vector3(-7.0, 1.4, 0), 3, "D BLOCK")
 
-func _add_access_door(pos: Vector3, level: int, label_text: String) -> void:
+func _add_access_door(pos: Vector3, level: int, label_text: String, size: Vector3 = Vector3(0.22, 2.8, 3.2)) -> void:
 	var door := StaticBody3D.new()
 	door.set_script(ACCESS_DOOR_SCRIPT)
 	door.position = pos
 	door.set("required_access_level", level)
 	door.set("door_label", label_text)
+	door.set("door_size", size)
 	add_child(door)
 
 
@@ -116,10 +117,7 @@ func _build_d_class_cells() -> void:
 		_add_wall(Vector3(cell_back_x, 1.35, z), Vector3(0.22, 2.7, cell_width))
 		_add_wall(Vector3(-17.9, 1.35, z - cell_width / 2.0), Vector3(2.2, 2.7, 0.22))
 		_add_wall(Vector3(-17.9, 1.35, z + cell_width / 2.0), Vector3(2.2, 2.7, 0.22))
-		_add_access_door(Vector3(-16.8, 1.35, z), 3, "D CELL %02d" % (index + 1))
-		var door := get_child(get_child_count() - 1) as AccessDoor
-		if door != null:
-			door.door_size = Vector3(0.22, 2.7, cell_width - 0.12)
+		_add_access_door(Vector3(-16.8, 1.35, z), 3, "D CELL %02d" % (index + 1), Vector3(0.22, 2.7, cell_width - 0.12))
 		var cell_sign := Label3D.new()
 		cell_sign.position = Vector3(-17.0, 2.55, z)
 		cell_sign.text = "D-%03d" % (100 + index + 1)
