@@ -20,6 +20,9 @@ func _ready() -> void:
 	hour = start_hour
 	minute = start_minute
 	_build_clock_display()
+	var npc_manager := get_parent().get_node_or_null("FacilityNPCs")
+	if npc_manager != null and npc_manager.has_method("set_night_lockdown"):
+		time_changed.connect(npc_manager.set_night_lockdown)
 	_emit_time()
 
 func _process(delta: float) -> void:
