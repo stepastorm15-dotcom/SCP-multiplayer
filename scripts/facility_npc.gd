@@ -15,6 +15,7 @@ var speech_label: Label3D
 var perception_timer := 0.0
 var alert_cooldown := 0.0
 var player_in_range := false
+var forced_destination := false
 
 func _ready() -> void:
 	_build_appearance()
@@ -51,7 +52,16 @@ func respond_to_alert(target: Vector3) -> void:
 	if role_id != "security" and role_id != "swat":
 		return
 	target_position = target
+	forced_destination = true
 	wait_timer = 0.0
+
+func return_to_d_block(destination: Vector3) -> void:
+	if role_id != "d_class":
+		return
+	target_position = destination
+	forced_destination = true
+	wait_timer = 0.0
+	show_dialogue("Ночное время. Возвращаюсь в блок D.", 4.0)
 
 func show_dialogue(line: String, duration: float = 3.5) -> void:
 	if not is_instance_valid(speech_label):
@@ -148,7 +158,11 @@ func _physics_process(delta: float) -> void:
 		var offset := target_position - global_position
 		offset.y = 0.0
 		if offset.length() < 0.45 or is_on_wall():
-			_choose_target()
+			if forced_destination:
+				forced_destination = false
+				_choose_target()
+			else:
+				_choose_target()
 		else:
 			var direction := offset.normalized()
 			velocity.x = direction.x * move_speed
